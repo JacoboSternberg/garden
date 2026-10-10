@@ -18,7 +18,7 @@ Most site blockers are built around productivity, output and hustle, and many lo
 
 ## Getting started
 
-Requires Node 20+ and [pnpm](https://pnpm.io).
+Requires Node 22 and [pnpm](https://pnpm.io).
 
 ```sh
 pnpm install          # also runs `wxt prepare` to generate types
