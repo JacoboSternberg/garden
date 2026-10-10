@@ -42,7 +42,7 @@ Zaatar (identity) → Arugula (functional: block list + intercept) → Basil (po
   - Nature 1: `#3E652F` `#585F67` `#8A856E` `#94C9A9` `#C6ECAE`
   - Light greens: `#F5F4EA` `#D7E6C7` `#A9CFA0` `#6EA07A` `#2E5A4A`
   - Zen rock: `#56710C` `#566C98` `#4B804F` `#110C09` `#6A4416`
-  - Garden 1 (no hex labels): near-black green, pale sage, grey-sage, dark olive, leaf green
+  - Garden 1: `#0F1D0A`, `#C6D4B3`, `#9EA390`, `#304619`, `#7CAC3C`
 - Tone of voice: short, gentle, reflective. The moodboard collects zen-style quotes that could appear on the blocked screen.
 
 Don't hard-code colors or fonts until the palette and font are settled; put them in CSS custom properties when they are.
