@@ -1,0 +1,25 @@
+/* Placeholder styles. Real tokens (palette, type) come from the Zaatar milestone. */
+:root {
+  color-scheme: light dark;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+main {
+  padding: 1.25rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+p {
+  margin: 0;
+  opacity: 0.75;
+}
