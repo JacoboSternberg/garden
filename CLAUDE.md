@@ -5,11 +5,11 @@ Garden is a zen-inspired website blocker for Chrome and Firefox (Safari later). 
 ## Sources of truth
 
 - Objective: Notion page "Garden" (Projects): https://app.notion.com/p/3f5a7b92480680c6b195d437968bcb65
-- Work tracking: Linear project "Garden", team key `JAC`: https://linear.app/jacobo-sternberg/project/garden-cda4a962c1e2
+- Work tracking: Linear project "Garden", team key `GAR`: https://linear.app/jacobo-sternberg/project/garden-extension-cda4a962c1e2
 - Design: FigJam moodboard: https://www.figma.com/board/WmN2mzNpyIv7uK4JM8l3QI/Garden-Moodboard
 - Figma folder: https://www.figma.com/files/team/1690825283735094623/folder/668796386
 
-Reference Linear issue IDs (e.g. `JAC-12`) in branch names, commits and PRs.
+Reference Linear issue IDs (e.g. `GAR-12`) in branch names, commits and PRs.
 
 ## Product principles
 
@@ -38,7 +38,7 @@ Zaatar (identity) → Arugula (functional: block list + intercept) → Basil (po
 
 - Direction: always nature inspired; greens, earth tones, rocky slate. Imagery: zen rock gardens, koi ponds, terraced tea fields, olive groves, mountain trails, potted herbs, watercolor landscapes.
 - Typography: serif, book-like Google Fonts (Garamond/Baskerville-style). The final font choice is not yet recorded in the repo.
-- Palette: still being chosen (JAC-6). Candidate palettes on the moodboard:
+- Palette: still being chosen (GAR-10). Candidate palettes on the moodboard:
   - Nature 1: `#3E652F` `#585F67` `#8A856E` `#94C9A9` `#C6ECAE`
   - Light greens: `#F5F4EA` `#D7E6C7` `#A9CFA0` `#6EA07A` `#2E5A4A`
   - Zen rock: `#56710C` `#566C98` `#4B804F` `#110C09` `#6A4416`
