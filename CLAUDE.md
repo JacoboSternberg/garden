@@ -22,8 +22,8 @@ These should guide every feature and copy decision:
 
 ## Tech stack
 
-- [WXT](https://wxt.dev) (v0.20) for cross-browser builds; Manifest V3 for Chrome.
-- TypeScript, strict mode. pnpm.
+- [WXT](https://wxt.dev) (v0.21) for cross-browser builds; Manifest V3 for Chrome.
+- TypeScript 7 (native `tsc`), strict mode. pnpm. Node 22+.
 - WXT auto-imports `defineBackground`, `browser`, `storage`, etc. Types are generated into `.wxt/` by `pnpm install` / `wxt prepare`.
 - No UI framework yet; plain TS + HTML + CSS. Revisit only if UI complexity demands it.
 - Add manifest permissions only when a feature needs them, and keep them minimal.

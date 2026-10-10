@@ -5,6 +5,9 @@
   "version": "0.0.1",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
@@ -16,7 +19,8 @@
     "postinstall": "wxt prepare"
   },
   "devDependencies": {
-    "typescript": "^5.8.0",
-    "wxt": "^0.20.0"
+    "typescript": "^7.0.2",
+    "web-ext": "^10.7.0",
+    "wxt": "^0.21.4"
   }
 }
