@@ -1,4 +1,4 @@
 export default defineBackground(() => {
-  // Block list and site interception (JAC-12, JAC-13) will live here.
-  console.log('Garden background started', { id: browser.runtime.id });
+  // Block list and site interception will live here, built on lib/blocklist.ts.
+  // Keep this file framework-free: no React or components/ imports.
 });

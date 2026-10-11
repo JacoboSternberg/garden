@@ -33,6 +33,7 @@ pnpm build            # Chrome → .output/chrome-mv3
 pnpm build:firefox    # Firefox → .output/firefox-mv2
 pnpm zip              # store-ready zip (add :firefox for Firefox)
 pnpm compile          # type-check only
+pnpm lint             # ESLint (pnpm lint:fix to auto-fix)
 ```
 
 To load a build manually, open `chrome://extensions` (enable Developer mode, then "Load unpacked") or `about:debugging#/runtime/this-firefox` in Firefox and pick the folder under `.output/`.
@@ -41,12 +42,16 @@ To load a build manually, open `chrome://extensions` (enable Developer mode, the
 
 ```
 entrypoints/
-  background.ts      service worker: block list + interception
-  popup/             toolbar popup
+  background.ts      service worker: block list + interception (plain TS)
+  popup/             toolbar popup (React)
+  blocked/           page shown in place of a blocked site (React)
+lib/                 shared, framework-free logic (block list, URL matching)
+components/          React components (pages only)
 wxt.config.ts        manifest and build config
+eslint.config.js     lint rules, including the framework boundary
 ```
 
-Built with [WXT](https://wxt.dev), which generates the right manifest for each browser from one codebase.
+Built with [WXT](https://wxt.dev), which generates the right manifest for each browser from one codebase. The extension's own pages use React; the background and any content scripts stay plain TypeScript so React never ships into other sites. ESLint enforces that boundary.
 
 ## Roadmap
 
