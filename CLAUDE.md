@@ -24,11 +24,33 @@ These should guide every feature and copy decision:
 
 - [WXT](https://wxt.dev) (v0.21) for cross-browser builds; Manifest V3 for Chrome.
 - TypeScript 7 (native `tsc`), strict mode. pnpm. Node 22+.
+  - TS 7.0 has no programmatic API, so the `typescript` package is aliased to TS 6 (`@typescript/typescript6`) for tooling such as typescript-eslint, and TS 7 is installed as `@typescript/native` and provides `tsc`. Drop the alias once TS 7.1 ships its API and typescript-eslint supports it.
 - WXT auto-imports `defineBackground`, `browser`, `storage`, etc. Types are generated into `.wxt/` by `pnpm install` / `wxt prepare`.
-- No UI framework yet; plain TS + HTML + CSS. Revisit only if UI complexity demands it.
 - Add manifest permissions only when a feature needs them, and keep them minimal.
 
-Commands: `pnpm dev`, `pnpm dev:firefox`, `pnpm build`, `pnpm build:firefox`, `pnpm compile`.
+Commands: `pnpm dev`, `pnpm dev:firefox`, `pnpm build`, `pnpm build:firefox`, `pnpm compile`, `pnpm lint`.
+
+## Architecture
+
+- **React (19.3+) for the extension's own pages only:** `entrypoints/popup/` and `entrypoints/blocked/`. React components live in `components/`.
+- **Plain TypeScript everywhere else:** `entrypoints/background.ts` and any content scripts (`*.content.ts`, e.g. the future YouTube script). Content scripts run inside other sites, so they must stay small; no React.
+- **`lib/` is shared and framework-free:** block-list types, storage definitions, URL matching. Pages, background and content scripts all import from it, so rules live in one place.
+- **Extension storage is the bridge** between contexts. The popup writes settings; background and content scripts watch storage and react. Avoid direct coupling between pages and scripts.
+- ESLint enforces the boundary: `react`, `react-dom` and `components/` imports are errors in `lib/`, the background and content scripts.
+
+## Animation
+
+- Prefer the platform: CSS transitions/keyframes, the View Transitions API, and the Web Animations API.
+- In React, use `<ViewTransition>` (stable since React 19.3) with `startTransition` for enter/exit and list changes, e.g. removing a site from the block list.
+- Motion's React components aren't required; add a library only if the platform can't do it.
+- Always respect `prefers-reduced-motion`: every animation needs a still fallback. Motion should soothe, never demand attention.
+
+## Code quality
+
+- ESLint with typescript-eslint `strictTypeChecked` (type-aware). Key rules: no `any`, no non-null assertions (`!`), no floating or misused promises, `consistent-type-imports`, exhaustive `switch`, `eqeqeq`, and React hooks rules in `.tsx`.
+- `@ts-expect-error` needs a description; other `@ts-` comments are banned.
+- Don't silence rules with `eslint-disable` without a comment explaining why.
+- CI runs `compile`, `lint`, `build` and `build:firefox` on every PR.
 
 ## Milestones (Linear)
 
