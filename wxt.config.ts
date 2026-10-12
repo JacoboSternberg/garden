@@ -5,7 +5,7 @@ export default defineConfig({
   // React is used only by the extension's own pages (popup, blocked).
   // Background and content scripts stay framework-free; see eslint.config.js.
   modules: ['@wxt-dev/module-react'],
-  manifest: {
+  manifest: ({ browser }) => ({
     name: 'Garden',
     description: 'A calm space for the sites you choose to step away from.',
     // Keep permissions minimal; add them only as features need them.
@@ -17,5 +17,16 @@ export default defineConfig({
     host_permissions: ['<all_urls>'],
     // The browser only redirects to extension pages that are web accessible.
     web_accessible_resources: [{ resources: ['blocked.html'], matches: ['<all_urls>'] }],
-  },
+    // Firefox-only keys; Chrome flags unknown manifest keys, so they're left out there.
+    ...(browser === 'firefox' && {
+      browser_specific_settings: {
+        gecko: {
+          // Permanent once the add-on is listed on AMO; never change it.
+          id: '{a62eda01-6f90-4bd0-9712-87844cf1e03e}',
+          // Garden sends nothing anywhere; the block list stays in local storage.
+          data_collection_permissions: { required: ['none'] },
+        },
+      },
+    }),
+  }),
 });
