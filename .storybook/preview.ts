@@ -7,6 +7,10 @@ import '@/entrypoints/popup/style.css';
 const preview: Preview = {
   // A docs page per component, built from its props and stories.
   tags: ['autodocs'],
+  parameters: {
+    // Accessibility violations fail the story's test (pnpm test:stories), not just warn.
+    a11y: { test: 'error' },
+  },
 };
 
 export default preview;

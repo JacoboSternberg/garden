@@ -36,6 +36,7 @@ pnpm zip              # store-ready zip (add :firefox for Firefox)
 pnpm compile          # type-check only
 pnpm lint             # ESLint (pnpm lint:fix to auto-fix)
 pnpm build-storybook  # static Storybook → storybook-static/
+pnpm test:stories     # run every story as a test (first: pnpm exec playwright install chromium)
 ```
 
 To load a build manually, open `chrome://extensions` (enable Developer mode, then "Load unpacked") or `about:debugging#/runtime/this-firefox` in Firefox and pick the folder under `.output/`.
