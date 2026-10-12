@@ -59,7 +59,7 @@ Zaatar (identity) → Arugula (functional: block list + intercept) → Basil (po
 ## Visual identity (from the moodboard)
 
 - Direction: always nature inspired; greens, earth tones, rocky slate. Imagery: zen rock gardens, koi ponds, terraced tea fields, olive groves, mountain trails, potted herbs, watercolor landscapes.
-- Typography: serif, book-like Google Fonts (Garamond/Baskerville-style). The final font choice is not yet recorded in the repo.
+- Typography (settled, GAR-22): EB Garamond for display/headings, Aleo for the interface, JetBrains Mono for technical labels. Bundled via Fontsource in `assets/fonts.css`, never loaded from Google Fonts; use the `--font-display`, `--font-interface` and `--font-technical` custom properties, not family names.
 - Palette: still being chosen (GAR-10). Candidate palettes on the moodboard:
   - Nature 1: `#3E652F` `#585F67` `#8A856E` `#94C9A9` `#C6ECAE`
   - Light greens: `#F5F4EA` `#D7E6C7` `#A9CFA0` `#6EA07A` `#2E5A4A`
@@ -67,4 +67,4 @@ Zaatar (identity) → Arugula (functional: block list + intercept) → Basil (po
   - Garden 1: `#0F1D0A`, `#C6D4B3`, `#9EA390`, `#304619`, `#7CAC3C`
 - Tone of voice: short, gentle, reflective. The moodboard collects zen-style quotes that could appear on the blocked screen.
 
-Don't hard-code colors or fonts until the palette and font are settled; put them in CSS custom properties when they are.
+Don't hard-code colors until the palette is settled; put them in CSS custom properties when it is, as the fonts already are.

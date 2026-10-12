@@ -1,0 +1,19 @@
+/* Garden's typefaces, bundled with the extension so pages never request fonts
+   from a third party. Variable fonts: one file per script covers every weight.
+   Upright only; add a package's wght-italic.css if italics are ever needed.
+
+   Roles, from the design system's type scale:
+   - display: EB Garamond. Headings and the blocked-screen headline (500).
+   - interface: Aleo. Body, labels, buttons, numbers (400, 500; 600 for banner titles).
+   - technical: JetBrains Mono. Overlines, URL patterns, shortcuts (400, 500).
+
+   Pages read only the custom properties below, never the family names. */
+@import '@fontsource-variable/eb-garamond/wght.css';
+@import '@fontsource-variable/aleo/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+:root {
+  --font-display: 'EB Garamond Variable', Garamond, Georgia, serif;
+  --font-interface: 'Aleo Variable', Rockwell, Georgia, serif;
+  --font-technical: 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+}
