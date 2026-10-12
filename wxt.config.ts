@@ -8,7 +8,8 @@ export default defineConfig({
   manifest: {
     name: 'Garden',
     description: 'A calm space for the sites you choose to step away from.',
-    // Permissions are added as features need them (e.g. `storage` for the block list).
-    permissions: [],
+    // Keep permissions minimal; add them only as features need them.
+    // storage: the block list (lib/storage.ts).
+    permissions: ['storage'],
   },
 });
