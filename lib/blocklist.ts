@@ -36,3 +36,34 @@ export function isBlocked(url: string, sites: readonly BlockedSite[]): boolean {
     (site) => hostname === site.hostname || hostname.endsWith(`.${site.hostname}`),
   );
 }
+
+export type AddSiteResult =
+  | { ok: true; site: BlockedSite; sites: BlockedSite[] }
+  | { ok: false; reason: 'invalid' | 'duplicate'; hostname: string | null };
+
+/**
+ * Returns a new list with the site from `input` appended.
+ * Rejects input that isn't a hostname with a dot (catches "youtube" typos)
+ * and hostnames already on the list.
+ */
+export function addSite(
+  sites: readonly BlockedSite[],
+  input: string,
+  now: number = Date.now(),
+): AddSiteResult {
+  const hostname = normalizeHostname(input);
+  if (hostname === null || !hostname.includes('.')) {
+    return { ok: false, reason: 'invalid', hostname };
+  }
+  if (sites.some((site) => site.hostname === hostname)) {
+    return { ok: false, reason: 'duplicate', hostname };
+  }
+
+  const site: BlockedSite = { hostname, addedAt: now };
+  return { ok: true, site, sites: [...sites, site] };
+}
+
+/** Returns a new list without the given hostname. */
+export function removeSite(sites: readonly BlockedSite[], hostname: string): BlockedSite[] {
+  return sites.filter((site) => site.hostname !== hostname);
+}
