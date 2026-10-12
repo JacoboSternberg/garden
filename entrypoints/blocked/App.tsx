@@ -1,6 +1,7 @@
 import { normalizeHostname } from '@/lib/blocklist';
 
-// The background script will redirect here as blocked.html?site=<url or hostname>.
+// Blocked sites redirect here as blocked.html?site=<hostname>; see toRedirectRules.
+// TODO: this is a plain placeholder; the real garden screen comes with the Basil milestone.
 const site = normalizeHostname(new URLSearchParams(window.location.search).get('site') ?? '');
 
 export function App() {
