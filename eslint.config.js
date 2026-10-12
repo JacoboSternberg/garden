@@ -2,6 +2,7 @@
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
+import storybook from 'eslint-plugin-storybook';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -22,7 +23,7 @@ const frameworkFreeImports = {
 };
 
 export default defineConfig([
-  { ignores: ['.output/', '.wxt/', 'node_modules/'] },
+  { ignores: ['.output/', '.wxt/', 'node_modules/', 'storybook-static/', '!.storybook'] },
 
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -75,6 +76,9 @@ export default defineConfig([
       'no-restricted-imports': ['error', frameworkFreeImports],
     },
   },
+
+  // Story conventions (CSF), for components/*.stories.tsx and .storybook/.
+  storybook.configs['flat/recommended'],
 
   {
     files: ['**/*.js'],

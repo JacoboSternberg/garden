@@ -7,8 +7,12 @@ node_modules
 stats.html
 stats-*.json
 
+# Storybook build output
+storybook-static
+
 # Logs
 *.log
+*storybook.log
 pnpm-debug.log*
 
 # Environment
