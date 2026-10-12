@@ -51,7 +51,7 @@ Commands: `pnpm dev`, `pnpm dev:firefox`, `pnpm build`, `pnpm build:firefox`, `p
 - ESLint with typescript-eslint `strictTypeChecked` (type-aware). Key rules: no `any`, no non-null assertions (`!`), no floating or misused promises, `consistent-type-imports`, exhaustive `switch`, `eqeqeq`, and React hooks rules in `.tsx`.
 - `@ts-expect-error` needs a description; other `@ts-` comments are banned.
 - Don't silence rules with `eslint-disable` without a comment explaining why.
-- CI runs `compile`, `lint`, `build`, `build:firefox`, `build-storybook` and `test:stories` on every PR.
+- CI runs `compile`, `lint`, `build`, `build:firefox` and `build-storybook` on every PR, plus `test:stories` when a PR touches what stories depend on (components, lib, styles, Storybook/Vitest config, dependencies, the workflow). Extend that path filter in `.github/workflows/ci.yml` if stories gain new dependencies.
 
 ## Milestones (Linear)
 
