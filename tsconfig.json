@@ -4,5 +4,9 @@
     "jsx": "react-jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true
-  }
+  },
+  // Replaces the generated include so .storybook/ is type-checked too: `**/*`
+  // skips dot-folders.
+  "include": ["**/*", ".storybook/**/*", ".wxt/wxt.d.ts"],
+  "exclude": ["node_modules", ".output", "storybook-static"]
 }

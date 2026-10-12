@@ -24,6 +24,7 @@ Requires Node 22 and [pnpm](https://pnpm.io).
 pnpm install          # also runs `wxt prepare` to generate types
 pnpm dev              # Chrome, with hot reload
 pnpm dev:firefox      # Firefox, with hot reload
+pnpm storybook        # component playground at http://localhost:6006
 ```
 
 ### Build and package
@@ -34,6 +35,7 @@ pnpm build:firefox    # Firefox → .output/firefox-mv2
 pnpm zip              # store-ready zip (add :firefox for Firefox)
 pnpm compile          # type-check only
 pnpm lint             # ESLint (pnpm lint:fix to auto-fix)
+pnpm build-storybook  # static Storybook → storybook-static/
 ```
 
 To load a build manually, open `chrome://extensions` (enable Developer mode, then "Load unpacked") or `about:debugging#/runtime/this-firefox` in Firefox and pick the folder under `.output/`.
