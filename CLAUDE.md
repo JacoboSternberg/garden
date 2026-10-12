@@ -28,12 +28,12 @@ These should guide every feature and copy decision:
 - WXT auto-imports `defineBackground`, `browser`, `storage`, etc. Types are generated into `.wxt/` by `pnpm install` / `wxt prepare`.
 - Add manifest permissions only when a feature needs them, and keep them minimal.
 
-Commands: `pnpm dev`, `pnpm dev:firefox`, `pnpm build`, `pnpm build:firefox`, `pnpm compile`, `pnpm lint`, `pnpm storybook`, `pnpm build-storybook`.
+Commands: `pnpm dev`, `pnpm dev:firefox`, `pnpm build`, `pnpm build:firefox`, `pnpm compile`, `pnpm lint`, `pnpm storybook`, `pnpm build-storybook`, `pnpm test:stories`.
 
 ## Architecture
 
 - **React (19.3+) for the extension's own pages only:** `entrypoints/popup/` and `entrypoints/blocked/`. React components live in `components/`.
-- **Storybook is the component playground.** Every component in `components/` gets a `*.stories.tsx` next to it covering its states (empty, error, long content), with `play` functions for interactions. Components stay props-driven (no storage or `browser` calls), so stories need no extension context; the pages wire them to storage.
+- **Storybook is the component playground.** Every component in `components/` gets a `*.stories.tsx` next to it covering its states (empty, error, long content), with `play` functions for interactions. `pnpm test:stories` runs every story as a test in headless Chromium (Vitest + Playwright): it must render, its `play` function must pass, and it must have no accessibility violations. Components stay props-driven (no storage or `browser` calls), so stories need no extension context; the pages wire them to storage.
 - **Plain TypeScript everywhere else:** `entrypoints/background.ts` and any content scripts (`*.content.ts`, e.g. the future YouTube script). Content scripts run inside other sites, so they must stay small; no React.
 - **`lib/` is shared and framework-free:** block-list types, storage definitions, URL matching. Pages, background and content scripts all import from it, so rules live in one place.
 - **Extension storage is the bridge** between contexts. The popup writes settings; background and content scripts watch storage and react. Avoid direct coupling between pages and scripts.
@@ -51,7 +51,7 @@ Commands: `pnpm dev`, `pnpm dev:firefox`, `pnpm build`, `pnpm build:firefox`, `p
 - ESLint with typescript-eslint `strictTypeChecked` (type-aware). Key rules: no `any`, no non-null assertions (`!`), no floating or misused promises, `consistent-type-imports`, exhaustive `switch`, `eqeqeq`, and React hooks rules in `.tsx`.
 - `@ts-expect-error` needs a description; other `@ts-` comments are banned.
 - Don't silence rules with `eslint-disable` without a comment explaining why.
-- CI runs `compile`, `lint`, `build`, `build:firefox` and `build-storybook` on every PR.
+- CI runs `compile`, `lint`, `build`, `build:firefox` and `build-storybook` on every PR, plus `test:stories` when a PR touches what stories depend on (components, lib, styles, Storybook/Vitest config, dependencies, the workflow). Extend that path filter in `.github/workflows/ci.yml` if stories gain new dependencies.
 
 ## Milestones (Linear)
 
