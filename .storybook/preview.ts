@@ -4,13 +4,22 @@ import type { Preview } from '@storybook/react-vite';
 import '@/assets/tokens.css';
 import '@/assets/fonts.css';
 import '@/entrypoints/popup/style.css';
+import { themeGlobalType, withTheme } from './theme';
 
 const preview: Preview = {
   // A docs page per component, built from its props and stories.
   tags: ['autodocs'],
+  // Theme toolbar: follow the browser, or preview the light or dark tokens.
+  // Stories can pin one with `globals: { theme: 'dark' }`.
+  globalTypes: { theme: themeGlobalType },
+  initialGlobals: { theme: 'system' },
+  decorators: [withTheme],
   parameters: {
     // Accessibility violations fail the story's test (pnpm test:stories), not just warn.
     a11y: { test: 'error' },
+    // Stories set their ground from the color tokens, so the Theme toolbar
+    // replaces Storybook's background picker, which only painted behind them.
+    backgrounds: { disable: true },
   },
 };
 

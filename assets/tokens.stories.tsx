@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect } from 'storybook/test';
+import { Text } from '@/components/Text';
 import colorsCss from './colors.css?raw';
 import tokensCss from './tokens.css?raw';
 
@@ -58,27 +59,14 @@ const styles = {
     padding: '2rem',
     background: 'var(--bg-canvas)',
     color: 'var(--text-primary)',
-    fontFamily: 'var(--font-interface)',
   },
-  intro: { margin: 0, maxWidth: '44rem', color: 'var(--text-secondary)', lineHeight: 1.5 },
+  intro: { maxWidth: '44rem', color: 'var(--text-secondary)' },
   table: { width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' },
-  caption: {
-    textAlign: 'start',
-    paddingBottom: '0.5rem',
-    fontFamily: 'var(--font-display)',
-    fontSize: '1.5rem',
-    fontWeight: 500,
-  },
+  caption: { textAlign: 'start', paddingBottom: '0.5rem' },
   th: {
     padding: '0 0.75rem 0.5rem 0',
     borderBottom: '1px solid var(--border-default)',
     textAlign: 'start',
-    color: 'var(--text-muted)',
-    fontFamily: 'var(--font-technical)',
-    fontSize: '0.75rem',
-    fontWeight: 400,
-    textTransform: 'uppercase',
-    letterSpacing: '0.06em',
   },
   td: {
     padding: '0.625rem 0.75rem 0.625rem 0',
@@ -86,9 +74,8 @@ const styles = {
     verticalAlign: 'top',
     overflowWrap: 'anywhere',
   },
-  token: { fontFamily: 'var(--font-technical)', fontSize: '0.8125rem', fontWeight: 500 },
-  note: { color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: 1.4 },
-  value: { display: 'block', marginTop: '0.375rem', fontFamily: 'var(--font-technical)', fontSize: '0.75rem' },
+  note: { color: 'var(--text-secondary)' },
+  value: { display: 'block', marginTop: '0.375rem' },
   // Each chip is backed by its mode's surface, so the translucent night halo
   // reads as it will in use, and the outline takes that mode's ink.
   lightGround: {
@@ -117,7 +104,9 @@ function Swatch({ value, ground }: { value: string; ground: CSSProperties }) {
       <span style={ground}>
         <span style={{ ...styles.chip, background: value }} />
       </span>
-      <code style={styles.value}>{shortValue(value)}</code>
+      <Text variant="code" style={styles.value}>
+        {shortValue(value)}
+      </Text>
     </>
   );
 }
@@ -125,14 +114,19 @@ function Swatch({ value, ground }: { value: string; ground: CSSProperties }) {
 function TokenSheet() {
   return (
     <div style={styles.page}>
-      <p style={styles.intro}>
+      <Text variant="body" style={styles.intro}>
         Components read only these tokens. Garden follows the browser: the light values apply
         by default, and the dark values replace them when the browser prefers a dark color
-        scheme. This page itself uses the tokens, so it follows that setting too.
-      </p>
+        scheme. This page itself uses the tokens, so it follows that setting, or
+        Storybook's Theme toolbar.
+      </Text>
       {light.groups.map((group) => (
         <table key={group.name} style={styles.table}>
-          <caption style={styles.caption}>{group.name}</caption>
+          <caption style={styles.caption}>
+            <Text variant="title-3" as="span">
+              {group.name}
+            </Text>
+          </caption>
           <colgroup>
             <col style={{ width: '24%' }} />
             <col style={{ width: '19%' }} />
@@ -141,10 +135,18 @@ function TokenSheet() {
           </colgroup>
           <thead>
             <tr>
-              <th scope="col" style={styles.th}>Token</th>
-              <th scope="col" style={styles.th}>Light</th>
-              <th scope="col" style={styles.th}>Dark</th>
-              <th scope="col" style={styles.th}>Use</th>
+              <th scope="col" style={styles.th}>
+                <Text variant="overline">Token</Text>
+              </th>
+              <th scope="col" style={styles.th}>
+                <Text variant="overline">Light</Text>
+              </th>
+              <th scope="col" style={styles.th}>
+                <Text variant="overline">Dark</Text>
+              </th>
+              <th scope="col" style={styles.th}>
+                <Text variant="overline">Use</Text>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -153,8 +155,8 @@ function TokenSheet() {
               const darkValue = dark.values.get(token);
               return (
                 <tr key={token}>
-                  <th scope="row" style={{ ...styles.td, ...styles.token, textAlign: 'start' }}>
-                    {token}
+                  <th scope="row" style={{ ...styles.td, textAlign: 'start' }}>
+                    <Text variant="code">{token}</Text>
                   </th>
                   <td style={styles.td}>
                     {lightValue && <Swatch value={lightValue.value} ground={styles.lightGround} />}
@@ -162,8 +164,10 @@ function TokenSheet() {
                   <td style={styles.td}>
                     {darkValue && <Swatch value={darkValue.value} ground={styles.darkGround} />}
                   </td>
-                  <td style={{ ...styles.td, ...styles.note }}>
-                    {[lightValue?.note, darkValue?.note].filter(Boolean).join('. At night: ')}
+                  <td style={styles.td}>
+                    <Text variant="body-sm" style={styles.note}>
+                      {[lightValue?.note, darkValue?.note].filter(Boolean).join('. At night: ')}
+                    </Text>
                   </td>
                 </tr>
               );
