@@ -61,7 +61,10 @@ Zaatar (identity) → Arugula (functional: block list + intercept) → Basil (po
 
 - Direction: always nature inspired; greens, earth tones, rocky slate. Imagery: zen rock gardens, koi ponds, terraced tea fields, olive groves, mountain trails, potted herbs, watercolor landscapes.
 - Typography (settled, GAR-22): EB Garamond for display/headings, Aleo for the interface, JetBrains Mono for technical labels. Bundled via Fontsource in `assets/fonts.css`, never loaded from Google Fonts; use the `--font-display`, `--font-interface` and `--font-technical` custom properties, not family names.
-- Palette (built from Garden 1, GAR-24): design canvas "Garden Color Palette" at https://claude.ai/artifact/TtkRP5E4cEidwxHEb1ecog. The base scales (`lichen`, `sage`, `leaf`, `bark`, `slate`, plus `ceramic` and `lantern` for dark mode) live in `assets/colors.css` as `--<family>-<step>` custom properties. Semantic tokens by role (`--bg-*`, `--text-*`, `--accent`, …) come next; components should read those, not the raw scales.
+- Palette (built from Garden 1, GAR-24): design canvas "Garden Color Palette" at https://claude.ai/artifact/TtkRP5E4cEidwxHEb1ecog. Two layers:
+  - `assets/colors.css`: base values named by family, never role: the scales `--lichen-*`, `--sage-*`, `--leaf-*`, `--bark-*`, `--slate-*`, plus `--ceramic-*`, `--lantern-*` and the `--glaze-*` darks for dark mode, and `--white`.
+  - `assets/tokens.css`: semantic tokens by role (`--bg-*`, `--text-*`, `--border-*`, `--focus-ring`, `--accent*`, `--info*`, `--caution*`, `--glow*`). Light values on `:root`, dark values in `@media (prefers-color-scheme: dark)`; every token is set in both. Components read only these, never `colors.css`.
+  - The Foundations/Colors and Foundations/Semantic tokens stories show both files and fail if a story and its stylesheet drift apart.
 - Tone of voice: short, gentle, reflective. The moodboard collects zen-style quotes that could appear on the blocked screen.
 
 Never hard-code hex values in components; use the CSS custom properties, as with the fonts.

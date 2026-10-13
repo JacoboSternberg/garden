@@ -1,5 +1,5 @@
 /* Garden's color primitives, from the "Garden Color Palette" design canvas.
-   Raw scales only: each step is named by family and lightness, never by role.
+   Raw values only: each is named by family and lightness, never by role.
    Steps marked ★ are the original Garden 1 or Zen rock moodboard values.
 
    Families:
@@ -10,9 +10,11 @@
    - slate: supporting blue, from Zen rock #566C98.
    - ceramic: dark-mode neutral with a faint green undertone.
    - lantern: dark-mode warm glow.
+   - white, and the glazes: tinted darks for calm fills and banners in dark
+     mode, like color pooling in a raku bowl.
 
-   Components shouldn't read these directly; semantic tokens (backgrounds,
-   text, borders, accents) will point at them in a follow-up. */
+   Components shouldn't read these directly; use the semantic tokens in
+   tokens.css, which point at them. */
 :root {
   --lichen-0: #fafaf6;
   --lichen-50: #f3f4ee;
@@ -92,4 +94,11 @@
   --lantern-700: #8a501c;
   --lantern-800: #643914;
   --lantern-900: #40240c;
+
+  --white: #ffffff;
+
+  --glaze-moss: #1f2b1a;
+  --glaze-moss-dim: #19221a;
+  --glaze-slate: #1a2130;
+  --glaze-amber: #2a1f12;
 }
