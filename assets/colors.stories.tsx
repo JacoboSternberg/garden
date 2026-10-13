@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect } from 'storybook/test';
+import { Text } from '@/components/Text';
 import colorsCss from './colors.css?raw';
 
 // A reference sheet for the values in colors.css. Hex labels are read from the
@@ -66,12 +67,10 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '2rem',
+    minHeight: '100vh',
+    boxSizing: 'border-box',
     padding: '2rem',
-    fontFamily: 'var(--font-interface)',
   },
-  heading: { margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 500 },
-  variable: { fontFamily: 'var(--font-technical)', fontSize: '0.875rem', fontWeight: 400 },
-  description: { margin: 0, fontSize: '0.875rem' },
   // Eleven columns, the longest scale, so steps line up across families.
   grid: {
     display: 'grid',
@@ -87,27 +86,24 @@ const styles = {
     // Outlines the swatches closest to the ground, light or dark.
     boxShadow: 'inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent)',
   },
-  label: {
-    display: 'flex',
-    flexDirection: 'column',
-    marginTop: '0.375rem',
-    fontFamily: 'var(--font-technical)',
-    fontSize: '0.75rem',
-  },
+  label: { display: 'flex', flexDirection: 'column', marginTop: '0.375rem' },
 } satisfies Record<string, CSSProperties>;
 
-function Palette({ families }: { families: Family[] }) {
+// Each sheet sets its own ground and ink from the scales it shows, so the
+// light colors read on light and the dark ones on dark, whatever the
+// browser's mode.
+function Palette({ families, ground }: { families: Family[]; ground: CSSProperties }) {
   return (
-    <div style={styles.page}>
+    <div style={{ ...styles.page, ...ground }}>
       {families.map((family) => (
         <section key={family.name}>
-          <h2 style={styles.heading}>
+          <Text variant="title-3" as="h2">
             {family.name}{' '}
-            <code style={styles.variable}>
+            <Text variant="code">
               {family.steps.some(Boolean) ? `--${family.name}-*` : `--${family.name}`}
-            </code>
-          </h2>
-          <p style={styles.description}>{family.description}</p>
+            </Text>
+          </Text>
+          <Text variant="body-sm">{family.description}</Text>
           <ul style={styles.grid}>
             {family.steps.map((step) => {
               const variable = variableName(family, step);
@@ -115,8 +111,12 @@ function Palette({ families }: { families: Family[] }) {
                 <li key={step}>
                   <div style={{ ...styles.swatch, background: `var(${variable})` }} />
                   <span style={styles.label}>
-                    <span>{step || family.name}</span>
-                    <span>{readColor(variable)}</span>
+                    <Text variant="code" as="span">
+                      {step || family.name}
+                    </Text>
+                    <Text variant="code" as="span">
+                      {readColor(variable)}
+                    </Text>
                   </span>
                 </li>
               );
@@ -151,20 +151,23 @@ const matchesStylesheet: Story['play'] = async ({ canvas, step }) => {
   });
 };
 
-// TODO: Labels inherit Storybook's default text color, which is hard to read on
-// the light ground. Once semantic tokens and text components land, set the
-// ground and text from tokens here, as the Dark story does with raw scales.
 export const Light: Story = {
-  render: () => <Palette families={lightFamilies} />,
+  render: () => (
+    <Palette
+      families={lightFamilies}
+      ground={{ background: 'var(--lichen-0)', color: 'var(--lichen-900)' }}
+    />
+  ),
   play: matchesStylesheet,
 };
 
 /** The dark-mode additions, shown on the darkest ceramic ground they're made for. */
 export const Dark: Story = {
   render: () => (
-    <div style={{ background: 'var(--ceramic-900)', color: 'var(--ceramic-50)', minHeight: '100vh' }}>
-      <Palette families={darkFamilies} />
-    </div>
+    <Palette
+      families={darkFamilies}
+      ground={{ background: 'var(--ceramic-900)', color: 'var(--ceramic-50)' }}
+    />
   ),
   play: matchesStylesheet,
 };

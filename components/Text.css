@@ -1,0 +1,124 @@
+/* Garden's type scale, from the "Type scale" board of the design canvas.
+   Sizes are in rem so they follow the browser's font size; the comments give
+   the design's px values as size / line height · weight.
+
+   Three voices: EB Garamond for display and titles, Aleo for the interface,
+   JetBrains Mono for technical labels. Nothing is set below 12px. Weights stay
+   at 400 and 500. Variants without a color inherit it, so text works on any
+   surface, accents included. */
+.text {
+  margin: 0;
+  /* Long hostnames and URLs break rather than overflow their container. */
+  overflow-wrap: break-word;
+}
+
+.text strong {
+  font-weight: 500;
+}
+
+/* Display: EB Garamond */
+.text--display {
+  /* 56 / 60 · 500. Once per screen: the blocked screen headline, onboarding welcome. */
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  line-height: 3.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.text--title-1 {
+  /* 40 / 44 · 500. Page titles in settings. */
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 2.75rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.text--title-2 {
+  /* 28 / 34 · 500. Section headings inside a page. */
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  font-weight: 500;
+}
+
+.text--title-3 {
+  /* 22 / 28 · 500. Card titles, the resting card, dialog titles. */
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+}
+
+/* Interface: Aleo */
+.text--body-lg {
+  /* 17 / 26 · 400. The blocked-screen quote, onboarding copy. */
+  font-family: var(--font-interface);
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+  font-weight: 400;
+}
+
+.text--body {
+  /* 15 / 23 · 400, 500 for <strong>. Default UI text; site names in <strong>. */
+  font-family: var(--font-interface);
+  font-size: 0.9375rem;
+  line-height: 1.4375rem;
+  font-weight: 400;
+}
+
+.text--body-sm {
+  /* 14 / 20 · 400. Banners, footers, compact buttons. */
+  font-family: var(--font-interface);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+
+.text--label {
+  /* 13 / 18 · 500. Field labels, switch descriptions. */
+  font-family: var(--font-interface);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.text--caption {
+  /* 12 / 16 · 400. Timestamps, fine print. The floor. */
+  font-family: var(--font-interface);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* Technical: JetBrains Mono, except numeric */
+.text--overline {
+  /* 12 / 16 · 500, uppercase. Eyebrows above titles, table headers. */
+  font-family: var(--font-technical);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.text--code {
+  /* 13 / 20 · 400. URL patterns, keyboard shortcuts. */
+  font-family: var(--font-technical);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+
+.text--numeric {
+  /* 15 / 23 · 500, tabular figures. Timers and countdowns, so digits don't jump. */
+  font-family: var(--font-interface);
+  font-size: 0.9375rem;
+  line-height: 1.4375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
