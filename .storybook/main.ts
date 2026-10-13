@@ -6,7 +6,7 @@ import { mergeConfig } from 'vite';
 const root = decodeURIComponent(new URL('..', import.meta.url).pathname);
 
 const config: StorybookConfig = {
-  // Stories sit next to their component: components/Foo.tsx + components/Foo.stories.tsx.
+  // Stories sit next to their component: components/Foo/Foo.tsx + components/Foo/Foo.stories.tsx.
   // Design tokens get reference stories next to their stylesheet in assets/.
   stories: ['../components/**/*.stories.tsx', '../assets/**/*.stories.tsx'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
