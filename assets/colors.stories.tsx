@@ -20,7 +20,8 @@ function variableName(family: Family, step: string): string {
 
 const steps = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900'] as const;
 
-const lightFamilies: Family[] = [
+// Every family on one sheet, light-mode scales first, then the dark-mode additions.
+const families: Family[] = [
   {
     name: 'lichen',
     description: 'Neutral stone, from #9EA390 down to Forest night',
@@ -31,9 +32,6 @@ const lightFamilies: Family[] = [
   { name: 'bark', description: 'Supporting warm brown, from Zen rock #6A4416', steps },
   { name: 'slate', description: 'Supporting blue, from Zen rock #566C98', steps },
   { name: 'white', description: 'Surfaces, and labels on the light accent', steps: [''] },
-];
-
-const darkFamilies: Family[] = [
   {
     name: 'ceramic',
     description: 'Dark-mode neutral with a faint green undertone',
@@ -54,7 +52,7 @@ const declaredVariables = [...colorsCss.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)].fl
   ([, variable]) => variable ?? [],
 );
 
-const listedVariables = [...lightFamilies, ...darkFamilies].flatMap((family) =>
+const listedVariables = families.flatMap((family) =>
   family.steps.map((step) => variableName(family, step)),
 );
 
@@ -70,6 +68,8 @@ const styles = {
     minHeight: '100vh',
     boxSizing: 'border-box',
     padding: '2rem',
+    background: 'var(--bg-canvas)',
+    color: 'var(--text-primary)',
   },
   // Eleven columns, the longest scale, so steps line up across families.
   grid: {
@@ -89,12 +89,11 @@ const styles = {
   label: { display: 'flex', flexDirection: 'column', marginTop: '0.375rem' },
 } satisfies Record<string, CSSProperties>;
 
-// Each sheet sets its own ground and ink from the scales it shows, so the
-// light colors read on light and the dark ones on dark, whatever the
-// browser's mode.
-function Palette({ families, ground }: { families: Family[]; ground: CSSProperties }) {
+// The sheet sits on the canvas ground and text tokens, so the Theme toolbar
+// (or the browser's mode) shows every color against light or dark.
+function Palette() {
   return (
-    <div style={{ ...styles.page, ...ground }}>
+    <div style={styles.page}>
       {families.map((family) => (
         <section key={family.name}>
           <Text variant="title-3" as="h2">
@@ -139,7 +138,7 @@ type Story = StoryObj<typeof meta>;
 /**
  * Keeps this sheet and colors.css in sync both ways: every step shown here must
  * be defined in the stylesheet, and every color the stylesheet declares must be
- * shown in one of these stories.
+ * shown on it.
  */
 const matchesStylesheet: Story['play'] = async ({ canvas, step }) => {
   await step('Every swatch has a color in colors.css', async () => {
@@ -151,23 +150,19 @@ const matchesStylesheet: Story['play'] = async ({ canvas, step }) => {
   });
 };
 
-export const Light: Story = {
-  render: () => (
-    <Palette
-      families={lightFamilies}
-      ground={{ background: 'var(--lichen-0)', color: 'var(--lichen-900)' }}
-    />
-  ),
+/** Every color in colors.css, for auditing the palette in either theme. */
+export const All: Story = {
+  render: () => <Palette />,
   play: matchesStylesheet,
 };
 
-/** The dark-mode additions, shown on the darkest ceramic ground they're made for. */
-export const Dark: Story = {
-  render: () => (
-    <Palette
-      families={darkFamilies}
-      ground={{ background: 'var(--ceramic-900)', color: 'var(--ceramic-50)' }}
-    />
-  ),
-  play: matchesStylesheet,
+/**
+ * The same sheet on the dark tokens, whatever the browser's mode, so the story
+ * test checks its labels' contrast in dark mode too. Left off the docs page:
+ * the theme applies to the whole page, which follows the Theme toolbar.
+ */
+export const AllDark: Story = {
+  ...All,
+  tags: ['!autodocs'],
+  globals: { theme: 'dark' },
 };
