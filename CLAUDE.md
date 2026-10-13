@@ -61,11 +61,7 @@ Zaatar (identity) → Arugula (functional: block list + intercept) → Basil (po
 
 - Direction: always nature inspired; greens, earth tones, rocky slate. Imagery: zen rock gardens, koi ponds, terraced tea fields, olive groves, mountain trails, potted herbs, watercolor landscapes.
 - Typography (settled, GAR-22): EB Garamond for display/headings, Aleo for the interface, JetBrains Mono for technical labels. Bundled via Fontsource in `assets/fonts.css`, never loaded from Google Fonts; use the `--font-display`, `--font-interface` and `--font-technical` custom properties, not family names.
-- Palette: still being chosen (GAR-10). Candidate palettes on the moodboard:
-  - Nature 1: `#3E652F` `#585F67` `#8A856E` `#94C9A9` `#C6ECAE`
-  - Light greens: `#F5F4EA` `#D7E6C7` `#A9CFA0` `#6EA07A` `#2E5A4A`
-  - Zen rock: `#56710C` `#566C98` `#4B804F` `#110C09` `#6A4416`
-  - Garden 1: `#0F1D0A`, `#C6D4B3`, `#9EA390`, `#304619`, `#7CAC3C`
+- Palette (built from Garden 1, GAR-24): design canvas "Garden Color Palette" at https://claude.ai/artifact/TtkRP5E4cEidwxHEb1ecog. The base scales (`lichen`, `sage`, `leaf`, `bark`, `slate`, plus `ceramic` and `lantern` for dark mode) live in `assets/colors.css` as `--<family>-<step>` custom properties. Semantic tokens by role (`--bg-*`, `--text-*`, `--accent`, …) come next; components should read those, not the raw scales.
 - Tone of voice: short, gentle, reflective. The moodboard collects zen-style quotes that could appear on the blocked screen.
 
-Don't hard-code colors until the palette is settled; put them in CSS custom properties when it is, as the fonts already are.
+Never hard-code hex values in components; use the CSS custom properties, as with the fonts.

@@ -1,0 +1,95 @@
+/* Garden's color primitives, from the "Garden Color Palette" design canvas.
+   Raw scales only: each step is named by family and lightness, never by role.
+   Steps marked ★ are the original Garden 1 or Zen rock moodboard values.
+
+   Families:
+   - lichen: neutral stone, from #9EA390 down to Forest night.
+   - sage: muted green fills, from Sage mist.
+   - leaf: primary green, from New leaf to Olive.
+   - bark: supporting warm brown, from Zen rock #6A4416.
+   - slate: supporting blue, from Zen rock #566C98.
+   - ceramic: dark-mode neutral with a faint green undertone.
+   - lantern: dark-mode warm glow.
+
+   Components shouldn't read these directly; semantic tokens (backgrounds,
+   text, borders, accents) will point at them in a follow-up. */
+:root {
+  --lichen-0: #fafaf6;
+  --lichen-50: #f3f4ee;
+  --lichen-100: #e7e9e0;
+  --lichen-200: #d3d6ca;
+  --lichen-300: #b9bdad;
+  --lichen-400: #9ea390; /* ★ */
+  --lichen-500: #7f8472;
+  --lichen-600: #646958;
+  --lichen-700: #4a4f40;
+  --lichen-800: #263020;
+  --lichen-900: #0f1d0a; /* ★ */
+
+  --sage-50: #f5f7f1;
+  --sage-100: #e7eddf;
+  --sage-200: #c6d4b3; /* ★ */
+  --sage-300: #abbb95;
+  --sage-400: #8fa078;
+  --sage-500: #73855e;
+  --sage-600: #5a6a48;
+  --sage-700: #435036;
+  --sage-800: #2d3624;
+  --sage-900: #1a2015;
+
+  --leaf-50: #f2f7ea;
+  --leaf-100: #e1edcd;
+  --leaf-200: #c3dc9c;
+  --leaf-300: #a2c86c;
+  --leaf-400: #8bb94f;
+  --leaf-500: #7cac3c; /* ★ */
+  --leaf-600: #5f8a2a;
+  --leaf-700: #46681f;
+  --leaf-800: #304619; /* ★ */
+  --leaf-900: #1e2d0f;
+
+  --bark-50: #f8f1e9;
+  --bark-100: #eedfcc;
+  --bark-200: #ddbf9a;
+  --bark-300: #c79e6a;
+  --bark-400: #a87a45;
+  --bark-500: #8a5f2c;
+  --bark-600: #6a4416; /* ★ */
+  --bark-700: #533412;
+  --bark-800: #3b250d;
+  --bark-900: #261808;
+
+  --slate-50: #eff2f7;
+  --slate-100: #dde3ee;
+  --slate-200: #bcc7dc;
+  --slate-300: #97a7c5;
+  --slate-400: #7489af;
+  --slate-500: #566c98; /* ★ */
+  --slate-600: #45577d;
+  --slate-700: #364461;
+  --slate-800: #273146;
+  --slate-900: #192030;
+
+  --ceramic-50: #e9ece4;
+  --ceramic-100: #bcc3b8;
+  --ceramic-200: #8f988c;
+  --ceramic-300: #6b746d;
+  --ceramic-400: #3f4842;
+  --ceramic-500: #2c3430;
+  --ceramic-600: #222925;
+  --ceramic-700: #1b201d;
+  --ceramic-800: #151a17;
+  --ceramic-900: #0e1210;
+  --ceramic-950: #0b0e0c;
+
+  --lantern-50: #fdf4e6;
+  --lantern-100: #fae3c2;
+  --lantern-200: #f4c989;
+  --lantern-300: #edb063;
+  --lantern-400: #e39a45;
+  --lantern-500: #d2822f;
+  --lantern-600: #af6824;
+  --lantern-700: #8a501c;
+  --lantern-800: #643914;
+  --lantern-900: #40240c;
+}
