@@ -5,6 +5,11 @@ export default defineConfig({
   // React is used only by the extension's own pages (popup, blocked).
   // Background and content scripts stay framework-free; see eslint.config.js.
   modules: ['@wxt-dev/module-react'],
+  // WXT auto-imports the exports of components/ (and composables/, hooks/,
+  // utils/). Stories are for Storybook only: without this, every story export
+  // becomes a global, and stories sharing a name (e.g. `Empty`) collide.
+  // WXT adds these dirs to its defaults rather than replacing them.
+  imports: { dirs: ['!**/*.stories.tsx'] },
   manifest: ({ browser }) => ({
     name: 'Garden',
     description: 'A calm space for the sites you choose to step away from.',
