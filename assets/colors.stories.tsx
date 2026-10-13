@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect } from 'storybook/test';
+import colorsCss from './colors.css?raw';
 
 // A reference sheet for the scales in colors.css. Hex labels are read from the
 // stylesheet at render time, so colors.css stays the only source of values.
@@ -35,6 +36,15 @@ const darkFamilies: Family[] = [
 ];
 
 const missing = 'missing';
+
+/** Every `--<family>-<step>` variable colors.css declares, read from its source. */
+const declaredVariables = [...colorsCss.matchAll(/^\s*(--[a-z]+-\d+)\s*:/gm)].flatMap(
+  ([, variable]) => variable ?? [],
+);
+
+const listedVariables = [...lightFamilies, ...darkFamilies].flatMap((family) =>
+  family.steps.map((step) => `--${family.name}-${step}`),
+);
 
 function readColor(variable: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(variable).trim() || missing;
@@ -113,9 +123,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every step listed here must exist in colors.css. */
-const allStepsDefined: Story['play'] = async ({ canvas }) => {
-  await expect(canvas.queryAllByText(missing)).toHaveLength(0);
+/**
+ * Keeps this sheet and colors.css in sync both ways: every step shown here must
+ * be defined in the stylesheet, and every color the stylesheet declares must be
+ * shown in one of these stories.
+ */
+const matchesStylesheet: Story['play'] = async ({ canvas, step }) => {
+  await step('Every swatch has a color in colors.css', async () => {
+    await expect(canvas.queryAllByText(missing)).toHaveLength(0);
+  });
+  await step('Every color in colors.css has a swatch', async () => {
+    await expect(declaredVariables.length).toBeGreaterThan(0);
+    await expect(declaredVariables.filter((v) => !listedVariables.includes(v))).toEqual([]);
+  });
 };
 
 // TODO: Labels inherit Storybook's default text color, which is hard to read on
@@ -123,7 +143,7 @@ const allStepsDefined: Story['play'] = async ({ canvas }) => {
 // ground and text from tokens here, as the Dark story does with raw scales.
 export const Light: Story = {
   render: () => <Palette families={lightFamilies} />,
-  play: allStepsDefined,
+  play: matchesStylesheet,
 };
 
 /** The dark-mode additions, shown on the darkest ceramic ground they're made for. */
@@ -133,5 +153,5 @@ export const Dark: Story = {
       <Palette families={darkFamilies} />
     </div>
   ),
-  play: allStepsDefined,
+  play: matchesStylesheet,
 };
