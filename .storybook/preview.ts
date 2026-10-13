@@ -3,6 +3,7 @@ import type { Preview } from '@storybook/react-vite';
 // do in the popup.
 import '@/assets/tokens.css';
 import '@/assets/fonts.css';
+import '@/assets/spacing.css';
 import '@/entrypoints/popup/style.css';
 import { themeGlobalType, withTheme } from './theme';
 

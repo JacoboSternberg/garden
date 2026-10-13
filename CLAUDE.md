@@ -67,4 +67,6 @@ Zaatar (identity) → Arugula (functional: block list + intercept) → Basil (po
   - The Foundations/Colors and Foundations/Semantic tokens stories show both files and fail if a story and its stylesheet drift apart.
 - Tone of voice: short, gentle, reflective. The moodboard collects zen-style quotes that could appear on the blocked screen.
 
+- Spacing (GAR-23): `assets/spacing.css` holds one rem scale, `--space-0`…`--space-16`, each step a multiple of 0.25rem. For layout in React, use `components/Box/` (a general container, flex by default) and `components/Stack/` (a vertical or horizontal flex list with `gap`). Both take the steps as `$4` in their padding props (`p`, `p-x`, `p-y`, `p-l`, `p-r`, `p-t`, `p-b`) and margin props (the same with `m`, which also take `auto`), instead of setting padding, margin or gaps by hand. The Foundations/Spacing story fails if the stylesheet and the components' list of steps drift apart.
+
 Never hard-code hex values in components; use the CSS custom properties, as with the fonts.
