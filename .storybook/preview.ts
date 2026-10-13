@@ -1,7 +1,7 @@
 import type { Preview } from '@storybook/react-vite';
 // The same global styles the extension pages load, so components look as they
 // do in the popup.
-import '@/assets/colors.css';
+import '@/assets/tokens.css';
 import '@/assets/fonts.css';
 import '@/entrypoints/popup/style.css';
 

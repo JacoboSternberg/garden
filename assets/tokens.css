@@ -1,0 +1,98 @@
+/* Garden's semantic color tokens, from the "Garden Color Palette" design canvas.
+   Components read only these, never the scales in colors.css: each name is a
+   role, and dark mode keeps every name while pointing it at night values.
+
+   Garden follows the browser: light values live on :root, and the
+   prefers-color-scheme: dark block below replaces them. Every token must be
+   set in both blocks; the Foundations/Semantic tokens story checks that.
+
+   Format, read by that story: one declaration per line, a group comment on
+   its own line before each group, and a short usage comment after each light
+   declaration.
+
+   Pages import only this file; it brings in the base values it points at. */
+@import './colors.css';
+
+:root {
+  color-scheme: light dark;
+
+  /* Background */
+  --bg-canvas: var(--lichen-0); /* The page behind everything; blocked screen ground */
+  --bg-surface: var(--white); /* Cards, popup body, menus */
+  --bg-sunken: var(--lichen-50); /* Inputs, wells, list backgrounds */
+  --bg-calm: var(--sage-200); /* Selected row, the garden-is-resting state */
+  --bg-calm-hover: var(--sage-100); /* Hover on rows and quiet buttons */
+
+  /* Text */
+  --text-primary: var(--lichen-900); /* Headings, body, site names */
+  --text-secondary: var(--lichen-700); /* Supporting copy, quotes on the blocked screen */
+  --text-muted: var(--lichen-600); /* Hints, timestamps, placeholders */
+  --text-on-accent: var(--white); /* Labels on --accent */
+  --text-link: var(--leaf-700); /* Inline links */
+
+  /* Border */
+  --border-subtle: var(--lichen-100); /* Card edges, row separators */
+  --border-default: var(--lichen-200); /* Section dividers */
+  --border-decor: var(--lichen-400); /* Illustration, ornamental rules. Never a control edge */
+  --border-control: var(--lichen-500); /* Inputs, checkboxes, toggle track off */
+  --focus-ring: var(--leaf-700); /* 2px ring, 2px offset, on every focusable */
+
+  /* Accent */
+  --accent: var(--leaf-800); /* Primary buttons, active tab */
+  --accent-hover: var(--leaf-900); /* Hover and pressed on --accent */
+  --accent-vivid: var(--leaf-500); /* Toggle on, growth marks. Ink text only on it */
+  --accent-vivid-ink: var(--lichen-900); /* Text and icons placed on --accent-vivid */
+  --accent-vivid-edge: var(--leaf-700); /* 1px edge on --accent-vivid fills, e.g. toggle on */
+
+  /* Status */
+  --info: var(--slate-600); /* Schedules, “opens again at 6pm” */
+  --info-bg: var(--slate-50); /* Info banner fill */
+  --caution: var(--bark-600); /* Removing a site, ending a pause early */
+  --caution-bg: var(--bark-50); /* Caution banner fill */
+
+  /* Glow */
+  --glow: var(--bark-100); /* Warm wash by day, lantern highlights at night. Decorative */
+  --glow-halo: linear-gradient(225deg, var(--bark-100) 0%, var(--sage-200) 65%); /* Resting card: a turning leaf by day, a lantern halo at night. Decorative */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Background */
+    --bg-canvas: var(--ceramic-900);
+    --bg-surface: var(--ceramic-800);
+    --bg-sunken: var(--ceramic-950); /* Inputs and wells sink below the surface */
+    --bg-calm: var(--glaze-moss);
+    --bg-calm-hover: var(--glaze-moss-dim);
+
+    /* Text */
+    --text-primary: var(--ceramic-50); /* Soft paper, not pure white */
+    --text-secondary: var(--ceramic-100);
+    --text-muted: var(--ceramic-200);
+    --text-on-accent: var(--lichen-900); /* Flips to dark ink on the lighter night accent */
+    --text-link: var(--leaf-300);
+
+    /* Border */
+    --border-subtle: var(--ceramic-600);
+    --border-default: var(--ceramic-500);
+    --border-decor: var(--ceramic-400);
+    --border-control: var(--ceramic-300);
+    --focus-ring: var(--leaf-300);
+
+    /* Accent */
+    --accent: var(--leaf-400); /* Matcha green with ink text */
+    --accent-hover: var(--leaf-300); /* Hover brightens at night instead of darkening */
+    --accent-vivid: var(--leaf-500); /* Unchanged from light mode */
+    --accent-vivid-ink: var(--lichen-900);
+    --accent-vivid-edge: var(--leaf-300); /* Reads as a lit edge */
+
+    /* Status */
+    --info: var(--slate-300);
+    --info-bg: var(--glaze-slate);
+    --caution: var(--lantern-300);
+    --caution-bg: var(--glaze-amber);
+
+    /* Glow */
+    --glow: var(--lantern-400);
+    --glow-halo: radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--lantern-400) 14%, transparent) 0%, transparent 60%);
+  }
+}
