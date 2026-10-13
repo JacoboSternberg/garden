@@ -77,7 +77,7 @@ export default defineConfig([
     },
   },
 
-  // Story conventions (CSF), for components/*.stories.tsx and .storybook/.
+  // Story conventions (CSF), for *.stories.tsx in components/ and assets/, and .storybook/.
   storybook.configs['flat/recommended'],
 
   {

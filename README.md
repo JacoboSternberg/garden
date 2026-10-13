@@ -49,7 +49,8 @@ entrypoints/
   popup/             toolbar popup (React)
   blocked/           page shown in place of a blocked site (React)
 lib/                 shared, framework-free logic (block list, URL matching)
-components/          React components (pages only)
+components/          React components (pages only), one folder each:
+  Text/              Text.tsx, Text.css, Text.stories.tsx, index.ts
 wxt.config.ts        manifest and build config
 eslint.config.js     lint rules, including the framework boundary
 ```
