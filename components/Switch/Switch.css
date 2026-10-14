@@ -3,20 +3,11 @@
 
    A switch changes a setting the moment it is flipped. On is the vivid leaf
    with a dark ink knob; off is a sunken well with a stone knob, so the two
-   differ in lightness as well as hue. Rows are separated by the list that
-   holds them, with --border-subtle. The row's layout and spacing come from
-   Stack, in Switch.tsx. */
-.switch__label {
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.switch__description {
-  color: var(--text-secondary);
-}
+   differ in lightness as well as hue. The label and description beside it
+   live in SwitchRow. */
 
 /* The button is a 52 × 44px hit area, with the track right-aligned in it. */
-.switch__control {
+.switch {
   display: flex;
   flex: none;
   align-items: center;
@@ -61,69 +52,63 @@
 }
 
 /* The ring is 2px, 2px out, around the track. */
-.switch__control:focus-visible .switch__track {
+.switch:focus-visible .switch__track {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.switch__control:hover:not(:disabled) .switch__track {
+.switch:hover:not(:disabled) .switch__track {
   background: var(--bg-calm-hover);
 }
 
-.switch__control:hover:not(:disabled) .switch__knob {
+.switch:hover:not(:disabled) .switch__knob {
   background: var(--text-muted);
 }
 
 /* Pressed: the knob stretches to 22px, toward the side it is leaving. */
-.switch__control:active:not(:disabled) .switch__knob {
+.switch:active:not(:disabled) .switch__knob {
   width: 1.375rem;
 }
 
 /* On: the knob sits at the right, 21px in. */
-.switch__control[aria-checked='true'] .switch__track {
+.switch[aria-checked='true'] .switch__track {
   border-color: var(--accent-vivid-edge);
   background: var(--accent-vivid);
 }
 
-.switch__control[aria-checked='true'] .switch__knob,
-.switch__control[aria-checked='true']:hover:not(:disabled) .switch__knob {
+.switch[aria-checked='true'] .switch__knob,
+.switch[aria-checked='true']:hover:not(:disabled) .switch__knob {
   left: 1.3125rem;
   background: var(--accent-vivid-ink);
 }
 
-.switch__control[aria-checked='true']:active:not(:disabled) .switch__knob {
+.switch[aria-checked='true']:active:not(:disabled) .switch__knob {
   left: 1.0625rem;
 }
 
-.switch__control[aria-checked='true']:hover:not(:disabled) .switch__track {
+.switch[aria-checked='true']:hover:not(:disabled) .switch__track {
   background: var(--accent-vivid-hover);
 }
 
-/* Disabled: the edge softens to --border-default. Prefer saying why a
-   setting isn't available over disabling it. */
-.switch__control:disabled {
+/* Disabled: the edge softens to --border-default. */
+.switch:disabled {
   cursor: not-allowed;
 }
 
-.switch--disabled .switch__label {
-  color: var(--text-muted);
-  cursor: not-allowed;
-}
-
-.switch__control:disabled .switch__track {
+.switch:disabled .switch__track {
   border-color: var(--border-default);
 }
 
-.switch__control:disabled .switch__knob {
+.switch:disabled .switch__knob {
   background: var(--border-default);
 }
 
-.switch__control[aria-checked='true']:disabled .switch__track {
+.switch[aria-checked='true']:disabled .switch__track {
   border-color: var(--accent-vivid-disabled-edge);
   background: var(--accent-vivid-disabled);
 }
 
-.switch__control[aria-checked='true']:disabled .switch__knob {
+.switch[aria-checked='true']:disabled .switch__knob {
   background: var(--accent-vivid-disabled-ink);
 }
 

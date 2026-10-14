@@ -1,71 +1,42 @@
-import { useId } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
-import { Stack } from '@/components/Stack';
-import { Text } from '@/components/Text';
 import './Switch.css';
 
-export type SwitchProps = {
-  /** The setting's name. Always visible: it names the switch for screen readers too. */
-  label: string;
-  /** A line under the label saying what the setting does. */
-  description?: string;
+/** A switch has no visible text of its own, so it is named by one of these. */
+export type SwitchName =
+  | { 'aria-label': string; 'aria-labelledby'?: never }
+  | { 'aria-labelledby': string; 'aria-label'?: never };
+
+export type SwitchProps = SwitchName & {
   checked: boolean;
   /** Called with the new value the moment the switch is flipped; there is no Save. */
   onCheckedChange: (checked: boolean) => void;
-} & Omit<ComponentPropsWithoutRef<'button'>, 'role' | 'aria-checked' | 'onChange' | 'children'>;
+} & Omit<
+    ComponentPropsWithoutRef<'button'>,
+    'role' | 'aria-checked' | 'aria-label' | 'aria-labelledby' | 'onChange' | 'children'
+  >;
 
 /**
- * A setting row: the label (and optional description) on the left, the switch
- * on the right. A real `button` with `role="switch"`, so Space and Enter flip
- * it, and clicking the label does too. Use it for settings that apply at once,
- * never for one-off actions (a Button) or more than two options.
+ * A switch for a setting that applies the moment it is flipped. A real
+ * `button` with `role="switch"`, so Space and Enter flip it. Never use one for
+ * a one-off action (a Button) or a choice of more than two options. Beside a
+ * visible label, use SwitchRow, which names it and lets the label flip it.
  */
-export function Switch({
-  label,
-  description,
-  checked,
-  onCheckedChange,
-  className,
-  id,
-  disabled,
-  onClick,
-  ...props
-}: SwitchProps) {
-  const generatedId = useId();
-  const switchId = id ?? generatedId;
-  const descriptionId = `${switchId}-description`;
-  const classes = ['switch', disabled && 'switch--disabled', className].filter(Boolean).join(' ');
-
+export function Switch({ checked, onCheckedChange, className, onClick, ...props }: SwitchProps) {
   return (
-    <Stack direction="horizontal" align="center" justify="space-between" gap="$4" p-y="$3" className={classes}>
-      <Stack gap="$0_5" style={{ minWidth: 0 }}>
-        <Text variant="body" as="label" htmlFor={switchId} className="switch__label">
-          {label}
-        </Text>
-        {description !== undefined && (
-          <Text variant="label" id={descriptionId} className="switch__description">
-            {description}
-          </Text>
-        )}
-      </Stack>
-      <button
-        type="button"
-        {...props}
-        id={switchId}
-        role="switch"
-        aria-checked={checked}
-        aria-describedby={description === undefined ? undefined : descriptionId}
-        disabled={disabled}
-        className="switch__control"
-        onClick={(event) => {
-          onClick?.(event);
-          if (!event.defaultPrevented) onCheckedChange(!checked);
-        }}
-      >
-        <span className="switch__track">
-          <span className="switch__knob" />
-        </span>
-      </button>
-    </Stack>
+    <button
+      type="button"
+      {...props}
+      role="switch"
+      aria-checked={checked}
+      className={['switch', className].filter(Boolean).join(' ')}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) onCheckedChange(!checked);
+      }}
+    >
+      <span className="switch__track">
+        <span className="switch__knob" />
+      </span>
+    </button>
   );
 }

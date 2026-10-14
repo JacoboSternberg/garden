@@ -1,0 +1,18 @@
+/* A setting row from the "Switches" board of the design canvas: label in body
+   500, an optional description below in label size, the switch right-aligned.
+   The row's layout and spacing come from Stack, in SwitchRow.tsx. Rows are
+   separated by the list that holds them, with --border-subtle. */
+.switch-row__label {
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.switch-row__description {
+  color: var(--text-secondary);
+}
+
+/* Prefer saying why a setting isn't available over disabling it. */
+.switch-row--disabled .switch-row__label {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
