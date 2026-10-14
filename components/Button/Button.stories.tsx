@@ -67,7 +67,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Button>;
+} satisfies Meta<typeof Button<'button'>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -242,4 +242,42 @@ export const LongContent: Story = {
     const button = canvas.getByRole('button');
     await expect(button.offsetHeight).toBe(44);
   },
+};
+
+/** `as="a"` renders a link styled as the variant, e.g. a link out to an event from the blocked screen. */
+export const AsLink: Story = {
+  render: () => (
+    <Stack direction="horizontal" gap="$4" align="center">
+      <Button as="a" variant="link" href="https://example.com/events">
+        See what’s on nearby
+      </Button>
+      <Button as="a" variant="primary" href="https://example.com/events" icon={<LeafIcon />}>
+        Find an event
+      </Button>
+    </Stack>
+  ),
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('link', { name: 'See what’s on nearby' });
+    await expect(link.tagName).toBe('A');
+    await expect(link).toHaveAttribute('href', 'https://example.com/events');
+    await expect(link).not.toHaveAttribute('type');
+    await expect(link).toHaveClass('button', 'button--link');
+    await expect(getComputedStyle(link).textDecorationLine).toBe('underline');
+
+    // Other variants keep their look as links: no underline, the same height.
+    const primary = canvas.getByRole('link', { name: 'Find an event' });
+    await expect(getComputedStyle(primary).textDecorationLine).toBe('none');
+    await expect(primary.offsetHeight).toBe(44);
+
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await expect(link).toHaveStyle({ outlineStyle: 'solid', outlineWidth: '2px' });
+  },
+};
+
+/** Links on the dark tokens, so the test checks their contrast at night too. */
+export const AsLinkDark: Story = {
+  ...AsLink,
+  tags: ['!autodocs'],
+  globals: { theme: 'dark' },
 };

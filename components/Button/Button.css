@@ -28,6 +28,8 @@
   line-height: 1.4375rem;
   font-weight: 500;
   white-space: nowrap;
+  /* As an `a`, only the link variant is underlined. */
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color 120ms ease,
