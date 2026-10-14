@@ -45,6 +45,10 @@
   --accent-vivid: var(--leaf-500); /* Toggle on, growth marks. Ink text only on it */
   --accent-vivid-ink: var(--lichen-900); /* Text and icons placed on --accent-vivid */
   --accent-vivid-edge: var(--leaf-700); /* 1px edge on --accent-vivid fills, e.g. toggle on */
+  --accent-vivid-hover: var(--leaf-400); /* Hover on --accent-vivid, one shade lighter */
+  --accent-vivid-disabled: var(--leaf-200); /* Disabled --accent-vivid fill, e.g. toggle on */
+  --accent-vivid-disabled-edge: var(--leaf-300); /* Edge of a disabled --accent-vivid fill */
+  --accent-vivid-disabled-ink: var(--leaf-600); /* Knob or icon on a disabled --accent-vivid fill */
 
   /* Status */
   --info: var(--slate-600); /* Schedules, “opens again at 6pm” */
@@ -88,6 +92,10 @@
     --accent-vivid: var(--leaf-500); /* Unchanged from light mode */
     --accent-vivid-ink: var(--lichen-900);
     --accent-vivid-edge: var(--leaf-300); /* Reads as a lit edge */
+    --accent-vivid-hover: var(--leaf-400);
+    --accent-vivid-disabled: var(--leaf-800); /* A dim leaf, not a bright one */
+    --accent-vivid-disabled-edge: var(--leaf-700);
+    --accent-vivid-disabled-ink: var(--leaf-600);
 
     /* Status */
     --info: var(--slate-300);
