@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { splitSpacingProps } from '@/components/Box';
 import type { MarginProps } from '@/components/Box';
@@ -13,30 +14,42 @@ export const buttonSizes = ['large', 'default', 'compact'] as const;
 
 export type ButtonSize = (typeof buttonSizes)[number];
 
-export type ButtonProps = MarginProps & {
+/** Elements Button can render as: a `button` for actions, an `a` for links out. */
+export type ButtonElement = 'button' | 'a';
+
+export type ButtonProps<E extends ButtonElement = 'button'> = MarginProps & {
   variant: ButtonVariant;
   size?: ButtonSize;
   /** A stroke icon that leads the label. Without a label the button is square and needs an `aria-label`. */
   icon?: ReactNode;
-} & ComponentPropsWithoutRef<'button'>;
+  /**
+   * `a` renders a link styled as this variant, e.g. a `link` out to an event
+   * from the blocked screen. It takes `href` and the other anchor props;
+   * links can't be disabled.
+   */
+  as?: E;
+} & Omit<ComponentPropsWithoutRef<E>, 'as'>;
 
 /**
  * A button in one of Garden's variants. Padding is set by the size, so only
- * the margin props from Box are taken. `type` defaults to `button`; pass
- * `type="submit"` for a form's action.
+ * the margin props from Box are taken. As a `button`, `type` defaults to
+ * `button`; pass `type="submit"` for a form's action.
  */
-export function Button({
+export function Button<E extends ButtonElement = 'button'>({
   variant,
   size = 'default',
   icon,
+  as,
   children,
-  type = 'button',
   className,
   style,
   ...props
-}: ButtonProps) {
+}: ButtonProps<E>) {
   const [margin, rest] = splitSpacingProps(props);
-  const hasLabel = children !== undefined && children !== null && children !== false;
+  const element = as ?? 'button';
+  // Typed as any node: the generic props narrow `children` too far to check.
+  const label: ReactNode = children;
+  const hasLabel = label !== undefined && label !== null && label !== false;
   const classes = [
     'button',
     `button--${variant}`,
@@ -47,14 +60,22 @@ export function Button({
     .filter(Boolean)
     .join(' ');
 
-  return (
-    <button {...rest} type={type} className={classes} style={{ ...margin, ...style }}>
-      {icon !== undefined && (
-        <span className="button__icon" aria-hidden="true">
-          {icon}
-        </span>
-      )}
-      {children}
-    </button>
+  // createElement rather than JSX: props are checked against `E` at the call
+  // site, but JSX can't relate them to a union of tags inside.
+  return createElement(
+    element,
+    {
+      // A button only submits a form when asked to; a link has no type.
+      ...(element === 'button' && { type: 'button' }),
+      ...rest,
+      className: classes,
+      style: { ...margin, ...style },
+    },
+    icon !== undefined && (
+      <span className="button__icon" aria-hidden="true">
+        {icon}
+      </span>
+    ),
+    label,
   );
 }
