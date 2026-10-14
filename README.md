@@ -35,9 +35,21 @@ pnpm build:firefox    # Firefox → .output/firefox-mv2
 pnpm zip              # store-ready zip (add :firefox for Firefox)
 pnpm compile          # type-check only
 pnpm lint             # ESLint (pnpm lint:fix to auto-fix)
+pnpm format           # Prettier: format every file (pnpm format:check to only check)
 pnpm build-storybook  # static Storybook → storybook-static/
 pnpm test:stories     # run every story as a test (first: pnpm exec playwright install chromium)
 ```
+
+### Formatting
+
+Code is formatted with [Prettier](https://prettier.io), using its defaults plus single quotes and a 100-character line (`.prettierrc.json`). CI fails a PR whose files aren't formatted, so run `pnpm format` before pushing, or better, let your editor format on save:
+
+- **VS Code / Cursor:** install the [Prettier extension](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode), then in your settings set `"editor.defaultFormatter": "esbenp.prettier-vscode"` and `"editor.formatOnSave": true`.
+- **JetBrains (WebStorm, IntelliJ):** Settings → Languages & Frameworks → JavaScript → Prettier: choose "Automatic Prettier configuration" and tick "Run on save".
+- **Other editors:** most have a Prettier plugin; point it at the project's `node_modules/prettier` so it uses the same version as CI.
+- **Claude Code:** `.claude/settings.json` has a hook that runs Prettier on every file Claude writes or edits, so its changes arrive formatted.
+
+`assets/tokens.css` is left out (see `.prettierignore`): the Semantic tokens story parses it one declaration per line, and checks its format instead.
 
 To load a build manually, open `chrome://extensions` (enable Developer mode, then "Load unpacked") or `about:debugging#/runtime/this-firefox` in Firefox and pick the folder under `.output/`.
 
@@ -61,11 +73,11 @@ Built with [WXT](https://wxt.dev), which generates the right manifest for each b
 
 Milestones are named after herbs.
 
-| Milestone | Focus |
-| --- | --- |
-| **Zaatar** | Align on identity: colors, mood, themes, fonts |
-| **Arugula** | Functional extension: block list and site interception |
-| **Basil** | Polish and joy: a cohesive experience |
-| **Cilantro** | Site-specific behavior, e.g. partial blocking on YouTube |
-| **Damiana** | Real-world suggestions: hikes, museums, events |
-| **Eucalyptus** | An optional donation link (e.g. Ko-fi) |
+| Milestone      | Focus                                                    |
+| -------------- | -------------------------------------------------------- |
+| **Zaatar**     | Align on identity: colors, mood, themes, fonts           |
+| **Arugula**    | Functional extension: block list and site interception   |
+| **Basil**      | Polish and joy: a cohesive experience                    |
+| **Cilantro**   | Site-specific behavior, e.g. partial blocking on YouTube |
+| **Damiana**    | Real-world suggestions: hikes, museums, events           |
+| **Eucalyptus** | An optional donation link (e.g. Ko-fi)                   |
