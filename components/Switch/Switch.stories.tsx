@@ -2,23 +2,34 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent } from 'storybook/test';
 import { Stack } from '@/components/Stack';
+import { Text } from '@/components/Text';
 import { Switch } from './Switch';
+import type { SwitchProps } from './Switch';
 
-/** Holds the value itself, as a page wired to storage would. */
-function Controlled({ initial = false, ...props }: Omit<React.ComponentProps<typeof Switch>, 'checked' | 'onCheckedChange'> & { initial?: boolean }) {
+/**
+ * The stories' args: a switch named by `aria-label`. Storybook can't infer
+ * args from SwitchProps' union of names, so the stories use this half of it.
+ */
+type LabelledSwitchProps = Extract<SwitchProps, { 'aria-label': string }>;
+
+/** Holds the value itself, starting from `checked`, as a page wired to storage would. */
+function ControlledSwitch({ checked: initial, onCheckedChange, ...props }: SwitchProps) {
   const [checked, setChecked] = useState(initial);
-  return <Switch {...props} checked={checked} onCheckedChange={setChecked} />;
+  return (
+    <Switch
+      {...props}
+      checked={checked}
+      onCheckedChange={(next) => {
+        setChecked(next);
+        onCheckedChange(next);
+      }}
+    />
+  );
 }
 
 const meta = {
   component: Switch,
-  args: {
-    label: 'Block on weekends',
-    description: 'Saturday and Sunday stay quiet too',
-    checked: false,
-    onCheckedChange: fn(),
-  },
-  parameters: { layout: 'fullscreen' },
+  args: { 'aria-label': 'Block on weekends', checked: false, onCheckedChange: fn() },
   decorators: [
     (Story, { viewMode }) => (
       <div
@@ -30,23 +41,22 @@ const meta = {
           color: 'var(--text-primary)',
         }}
       >
-        <div style={{ maxWidth: '30rem' }}>
-          <Story />
-        </div>
+        <Story />
       </div>
     ),
   ],
-} satisfies Meta<typeof Switch>;
+  parameters: { layout: 'fullscreen' },
+} satisfies Meta<LabelledSwitchProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Off, with a description. Flipping it reports the new value at once. */
+/** Off. Flipping it reports the new value at once. */
 export const Default: Story = {
   play: async ({ args, canvas }) => {
     const control = canvas.getByRole('switch', { name: 'Block on weekends' });
     await expect(control).toHaveAttribute('aria-checked', 'false');
-    await expect(control).toHaveAccessibleDescription('Saturday and Sunday stay quiet too');
+    await expect(control).toHaveAttribute('type', 'button');
     // The hit area is 52 × 44px around the 44 × 26px track.
     await expect(control.offsetWidth).toBe(52);
     await expect(control.offsetHeight).toBe(44);
@@ -67,85 +77,57 @@ export const On: Story = {
   },
 };
 
-/** Off, on and disabled, as the setting rows of a settings page. */
-export const SettingsList: Story = {
-  render: () => (
-    <Stack as="ul" p="$0" m="$0" style={{ listStyle: 'none' }}>
-      {[
-        <Controlled key="weekends" initial label="Block on weekends" description="Saturday and Sunday stay quiet too" />,
-        <Controlled key="quote" initial label="Show a quote on the blocked screen" description="A short line instead of a plain message" />,
-        <Controlled key="wait" label="Ask me to wait before pausing early" description="A ten-second pause before a site reopens" />,
-      ].map((row) => (
-        <li key={row.key} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-          {row}
-        </li>
+const states = [
+  { name: 'Off', checked: false, disabled: false },
+  { name: 'On', checked: true, disabled: false },
+  { name: 'Disabled off', checked: false, disabled: true },
+  { name: 'Disabled on', checked: true, disabled: true },
+] as const;
+
+/** Off, on and both disabled. Hover and press them to see those states. */
+export const States: Story = {
+  render: (args) => (
+    <Stack gap="$2">
+      {states.map(({ name, checked, disabled }) => (
+        <Stack key={name} direction="horizontal" gap="$4" align="center">
+          <Text variant="code" style={{ width: '8rem' }}>
+            {name}
+          </Text>
+          <ControlledSwitch {...args} aria-label={name} checked={checked} disabled={disabled} />
+        </Stack>
       ))}
     </Stack>
   ),
   play: async ({ canvas }) => {
-    const wait = canvas.getByRole('switch', { name: 'Ask me to wait before pausing early' });
-    await expect(wait).toHaveAttribute('aria-checked', 'false');
-    await userEvent.click(wait);
-    await expect(wait).toHaveAttribute('aria-checked', 'true');
-    await userEvent.click(wait);
-    await expect(wait).toHaveAttribute('aria-checked', 'false');
+    for (const { name, checked, disabled } of states) {
+      const control = canvas.getByRole('switch', { name });
+      await expect(control).toHaveAttribute('aria-checked', String(checked));
+      await expect(control).toHaveProperty('disabled', disabled);
+    }
   },
 };
 
-/** The same switches on the dark tokens, so the test checks their contrast at night too. */
-export const SettingsListDark: Story = {
-  ...SettingsList,
+/** The same states on the dark tokens, so the test checks their contrast at night too. */
+export const StatesDark: Story = {
+  ...States,
   tags: ['!autodocs'],
   globals: { theme: 'dark' },
 };
 
-/** Without a description, the label stands alone. */
-export const LabelOnly: Story = {
-  args: { description: undefined },
-  render: (args) => <Controlled {...args} />,
-  play: async ({ canvas }) => {
-    const control = canvas.getByRole('switch', { name: 'Block on weekends' });
-    await expect(control).not.toHaveAttribute('aria-describedby');
-  },
-};
-
-/** Clicking the label flips the switch too. */
-export const ClickLabel: Story = {
-  render: (args) => <Controlled {...args} />,
-  play: async ({ canvas }) => {
-    const control = canvas.getByRole('switch', { name: 'Block on weekends' });
-    await userEvent.click(canvas.getByText('Block on weekends'));
-    await expect(control).toHaveAttribute('aria-checked', 'true');
-  },
-};
-
-/** A disabled switch, off and on, can't be flipped. */
+/** A disabled switch can't be flipped. */
 export const Disabled: Story = {
-  render: (args) => (
-    <Stack>
-      <Switch {...args} label="Block on weekends" disabled />
-      <Switch {...args} label="Show a quote" description="A short line instead of a plain message" checked disabled />
-    </Stack>
-  ),
+  args: { disabled: true },
   play: async ({ args, canvas }) => {
-    const [off, on] = canvas.getAllByRole('switch');
-    await expect(off).toBeDisabled();
-    await expect(on).toBeDisabled();
-    await expect(on).toHaveAttribute('aria-checked', 'true');
-    await userEvent.click(off as HTMLElement, { pointerEventsCheck: 0 });
+    const control = canvas.getByRole('switch', { name: 'Block on weekends' });
+    await expect(control).toBeDisabled();
+    await userEvent.click(control, { pointerEventsCheck: 0 });
     await expect(args.onCheckedChange).not.toHaveBeenCalled();
   },
 };
 
-export const DisabledDark: Story = {
-  ...Disabled,
-  tags: ['!autodocs'],
-  globals: { theme: 'dark' },
-};
-
 /** Keyboard focus rings the track: 2px, 2px out. Space and Enter both flip it. */
 export const KeyboardFocus: Story = {
-  render: (args) => <Controlled {...args} />,
+  render: (args) => <ControlledSwitch {...args} />,
   play: async ({ canvas }) => {
     await userEvent.tab();
     const control = canvas.getByRole('switch', { name: 'Block on weekends' });
@@ -159,16 +141,17 @@ export const KeyboardFocus: Story = {
   },
 };
 
-/** A long label wraps within its column; the switch stays put at the right. */
-export const LongContent: Story = {
-  args: {
-    label: 'Keep every site on the list quiet, including the ones added from the popup while the garden is resting',
-    description: 'This also covers subdomains such as averyveryverylongsubdomain.example.com',
-  },
-  render: (args) => <Controlled {...args} />,
+/** Named by text elsewhere on the page with `aria-labelledby`, e.g. a table's column header. */
+export const LabelledBy: Story = {
+  render: (args) => (
+    <Stack direction="horizontal" gap="$4" align="center">
+      <Text variant="body" id="weekends-heading">
+        Weekends
+      </Text>
+      <ControlledSwitch checked={args.checked} onCheckedChange={args.onCheckedChange} aria-labelledby="weekends-heading" />
+    </Stack>
+  ),
   play: async ({ canvas }) => {
-    const control = canvas.getByRole('switch');
-    await expect(control.offsetWidth).toBe(52);
-    await expect(control.offsetHeight).toBe(44);
+    await expect(canvas.getByRole('switch', { name: 'Weekends' })).toBeInTheDocument();
   },
 };
