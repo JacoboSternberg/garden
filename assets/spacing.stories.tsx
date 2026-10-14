@@ -8,7 +8,7 @@ import spacingCss from './spacing.css?raw';
 // A reference sheet for spacing.css. Values and notes are read from the
 // stylesheet, so it stays the only place steps are defined.
 
-const declaration = /^\s*--space-([0-9]+):\s*(.+?);\s*\/\*\s*(.*?)\s*\*\//gm;
+const declaration = /^\s*--space-([0-9_]+):\s*(.+?);\s*\/\*\s*(.*?)\s*\*\//gm;
 const steps = [...spacingCss.matchAll(declaration)].map(([, step = '', value = '', px = '']) => ({
   step,
   value,
@@ -69,7 +69,9 @@ export const Scale: Story = {
     await step('Each step is its number of quarter rems', async () => {
       for (const { step: name } of steps) {
         const bar = canvasElement.querySelector(`[data-step="${name}"]`);
-        await expect(bar?.getBoundingClientRect().width).toBeCloseTo(Number(name) * 4);
+        // `0_5` is half a quarter rem.
+        const quarters = Number(name.replace('_', '.'));
+        await expect(bar?.getBoundingClientRect().width).toBeCloseTo(quarters * 4);
       }
     });
   },

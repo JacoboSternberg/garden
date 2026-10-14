@@ -38,7 +38,7 @@ export function Switch({
 
   return (
     <Stack direction="horizontal" align="center" justify="space-between" gap="$4" p-y="$3" className={classes}>
-      <Stack gap="$1" style={{ minWidth: 0 }}>
+      <Stack gap="$0_5" style={{ minWidth: 0 }}>
         <Text variant="body" as="label" htmlFor={switchId} className="switch__label">
           {label}
         </Text>
