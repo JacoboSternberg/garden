@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import type { ComponentPropsWithoutRef, CSSProperties } from 'react';
-import { spacingPropNames, spacingStyle } from './spacing';
+import { splitSpacingProps } from './spacing';
 import type { SpacingProps } from './spacing';
 
 export const boxDisplays = ['flex', 'inline-flex', 'block', 'inline-block', 'grid'] as const;
@@ -44,9 +44,7 @@ export function Box<E extends BoxElement = 'div'>({
   style,
   ...props
 }: BoxProps<E>) {
-  // The spacing props become styles; everything else goes to the element.
-  const spacingNames: ReadonlySet<string> = new Set(spacingPropNames);
-  const rest = Object.fromEntries(Object.entries(props).filter(([name]) => !spacingNames.has(name)));
+  const [spacing, rest] = splitSpacingProps(props);
   // createElement rather than JSX: props are checked against `E` at the call
   // site, but JSX can't relate them to a union of tags inside.
   return createElement(as ?? 'div', {
@@ -55,7 +53,7 @@ export function Box<E extends BoxElement = 'div'>({
       display,
       alignItems: align,
       justifyContent: justify,
-      ...spacingStyle(props),
+      ...spacing,
       ...style,
     },
   });
