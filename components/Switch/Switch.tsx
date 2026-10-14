@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
+import { Stack } from '@/components/Stack';
 import { Text } from '@/components/Text';
 import './Switch.css';
 
@@ -36,8 +37,8 @@ export function Switch({
   const classes = ['switch', disabled && 'switch--disabled', className].filter(Boolean).join(' ');
 
   return (
-    <div className={classes}>
-      <div className="switch__text">
+    <Stack direction="horizontal" align="center" justify="space-between" gap="$4" p-y="$3" className={classes}>
+      <Stack gap="$1" style={{ minWidth: 0 }}>
         <Text variant="body" as="label" htmlFor={switchId} className="switch__label">
           {label}
         </Text>
@@ -46,7 +47,7 @@ export function Switch({
             {description}
           </Text>
         )}
-      </div>
+      </Stack>
       <button
         type="button"
         {...props}
@@ -65,6 +66,6 @@ export function Switch({
           <span className="switch__knob" />
         </span>
       </button>
-    </div>
+    </Stack>
   );
 }

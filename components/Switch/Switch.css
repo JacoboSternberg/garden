@@ -4,22 +4,8 @@
    A switch changes a setting the moment it is flipped. On is the vivid leaf
    with a dark ink knob; off is a sunken well with a stone knob, so the two
    differ in lightness as well as hue. Rows are separated by the list that
-   holds them, with --border-subtle. */
-.switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 0;
-}
-
-.switch__text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
-}
-
+   holds them, with --border-subtle. The row's layout and spacing come from
+   Stack, in Switch.tsx. */
 .switch__label {
   font-weight: 500;
   cursor: pointer;

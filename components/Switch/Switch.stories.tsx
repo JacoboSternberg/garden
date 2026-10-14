@@ -70,7 +70,7 @@ export const On: Story = {
 /** Off, on and disabled, as the setting rows of a settings page. */
 export const SettingsList: Story = {
   render: () => (
-    <Stack as="ul" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+    <Stack as="ul" p="$0" m="$0" style={{ listStyle: 'none' }}>
       {[
         <Controlled key="weekends" initial label="Block on weekends" description="Saturday and Sunday stay quiet too" />,
         <Controlled key="quote" initial label="Show a quote on the blocked screen" description="A short line instead of a plain message" />,
