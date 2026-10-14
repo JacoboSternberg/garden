@@ -26,7 +26,10 @@ export type MarginSpace = Space | 'auto';
  * do the same for margin. A more specific prop wins over a broader one, so
  * `p="$4" p-t="$0"` pads every side but the top.
  */
-export interface SpacingProps {
+export interface SpacingProps extends PaddingProps, MarginProps {}
+
+/** The padding half of SpacingProps. */
+export interface PaddingProps {
   p?: Space;
   'p-x'?: Space;
   'p-y'?: Space;
@@ -34,6 +37,10 @@ export interface SpacingProps {
   'p-r'?: Space;
   'p-t'?: Space;
   'p-b'?: Space;
+}
+
+/** The margin half of SpacingProps, for components with fixed padding, such as Button. */
+export interface MarginProps {
   m?: MarginSpace;
   'm-x'?: MarginSpace;
   'm-y'?: MarginSpace;
@@ -59,6 +66,18 @@ export const spacingPropNames = [
   'm-t',
   'm-b',
 ] as const satisfies readonly (keyof SpacingProps)[];
+
+/**
+ * Splits spacing props from the rest: the spacing becomes inline styles, and
+ * everything else is left for the element, so `p` never lands in the DOM.
+ */
+export function splitSpacingProps<P extends SpacingProps>(
+  props: P,
+): [CSSProperties, Omit<P, keyof SpacingProps>] {
+  const names: ReadonlySet<string> = new Set(spacingPropNames);
+  const rest = Object.fromEntries(Object.entries(props).filter(([name]) => !names.has(name)));
+  return [spacingStyle(props), rest as Omit<P, keyof SpacingProps>];
+}
 
 /** The CSS value for a step: `$4` reads `var(--space-4)`. */
 export function spaceValue(space: MarginSpace): string {

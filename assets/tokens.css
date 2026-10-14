@@ -22,6 +22,7 @@
   --bg-sunken: var(--lichen-50); /* Inputs, wells, list backgrounds */
   --bg-calm: var(--sage-200); /* Selected row, the garden-is-resting state */
   --bg-calm-hover: var(--sage-100); /* Hover on rows and quiet buttons */
+  --bg-disabled: var(--lichen-100); /* Fill of a disabled primary button */
 
   /* Text */
   --text-primary: var(--lichen-900); /* Headings, body, site names */
@@ -38,8 +39,9 @@
   --focus-ring: var(--leaf-700); /* 2px ring, 2px offset, on every focusable */
 
   /* Accent */
-  --accent: var(--leaf-800); /* Primary buttons, active tab */
-  --accent-hover: var(--leaf-900); /* Hover and pressed on --accent */
+  --accent: var(--leaf-700); /* Primary buttons, active tab */
+  --accent-hover: var(--leaf-800); /* Hover on --accent, one shade darker */
+  --accent-pressed: var(--leaf-900); /* Pressed on --accent, darker again */
   --accent-vivid: var(--leaf-500); /* Toggle on, growth marks. Ink text only on it */
   --accent-vivid-ink: var(--lichen-900); /* Text and icons placed on --accent-vivid */
   --accent-vivid-edge: var(--leaf-700); /* 1px edge on --accent-vivid fills, e.g. toggle on */
@@ -63,6 +65,7 @@
     --bg-sunken: var(--ceramic-950); /* Inputs and wells sink below the surface */
     --bg-calm: var(--glaze-moss);
     --bg-calm-hover: var(--glaze-moss-dim);
+    --bg-disabled: var(--ceramic-600);
 
     /* Text */
     --text-primary: var(--ceramic-50); /* Soft paper, not pure white */
@@ -81,6 +84,7 @@
     /* Accent */
     --accent: var(--leaf-400); /* Matcha green with ink text */
     --accent-hover: var(--leaf-300); /* Hover brightens at night instead of darkening */
+    --accent-pressed: var(--leaf-200); /* Pressed brightens again */
     --accent-vivid: var(--leaf-500); /* Unchanged from light mode */
     --accent-vivid-ink: var(--lichen-900);
     --accent-vivid-edge: var(--leaf-300); /* Reads as a lit edge */
