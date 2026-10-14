@@ -49,6 +49,12 @@ Code is formatted with [Prettier](https://prettier.io), using its defaults plus 
 - **Other editors:** most have a Prettier plugin; point it at the project's `node_modules/prettier` so it uses the same version as CI.
 - **Claude Code:** `.claude/settings.json` has a hook that runs Prettier on every file Claude writes or edits, so its changes arrive formatted.
 
+Commits that only reformat are listed in `.git-blame-ignore-revs`, so blame shows each line's last real change. GitHub's blame view reads it automatically; for `git blame` locally, run once:
+
+```sh
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
 `assets/tokens.css` is left out (see `.prettierignore`): the Semantic tokens story parses it one declaration per line, and checks its format instead.
 
 To load a build manually, open `chrome://extensions` (enable Developer mode, then "Load unpacked") or `about:debugging#/runtime/this-firefox` in Firefox and pick the folder under `.output/`.

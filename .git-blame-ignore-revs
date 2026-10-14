@@ -1,0 +1,9 @@
+# Commits that only reformat code, skipped by `git blame` so each line shows
+# its last real change. GitHub's blame view reads this file automatically;
+# locally, run once: git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# Add a commit here only if it changes formatting and nothing else, using its
+# full hash as it landed on main.
+
+# Format the codebase with Prettier (GAR-39)
+ae5ce1627c7b6d262f7080ebfd0abcea029bd150
