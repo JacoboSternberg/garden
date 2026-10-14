@@ -33,9 +33,7 @@ export function isBlocked(url: string, sites: readonly BlockedSite[]): boolean {
   const hostname = normalizeHostname(url);
   if (hostname === null) return false;
 
-  return sites.some(
-    (site) => hostname === site.hostname || hostname.endsWith(`.${site.hostname}`),
-  );
+  return sites.some((site) => hostname === site.hostname || hostname.endsWith(`.${site.hostname}`));
 }
 
 export type AddSiteResult =
