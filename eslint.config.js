@@ -40,7 +40,10 @@ export default defineConfig([
       // No escape hatches from the type system.
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
-      '@typescript-eslint/ban-ts-comment': ['error', { 'ts-expect-error': 'allow-with-description' }],
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        { 'ts-expect-error': 'allow-with-description' },
+      ],
 
       // Extension APIs are promise-based; unhandled promises fail silently.
       '@typescript-eslint/no-floating-promises': 'error',

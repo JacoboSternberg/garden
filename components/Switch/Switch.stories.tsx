@@ -133,7 +133,11 @@ export const KeyboardFocus: Story = {
     const control = canvas.getByRole('switch', { name: 'Block on weekends' });
     await expect(control).toHaveFocus();
     const track = control.querySelector('.switch__track');
-    await expect(track).toHaveStyle({ outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px' });
+    await expect(track).toHaveStyle({
+      outlineStyle: 'solid',
+      outlineWidth: '2px',
+      outlineOffset: '2px',
+    });
     await userEvent.keyboard(' ');
     await expect(control).toHaveAttribute('aria-checked', 'true');
     await userEvent.keyboard('{Enter}');
@@ -148,7 +152,11 @@ export const LabelledBy: Story = {
       <Text variant="body" id="weekends-heading">
         Weekends
       </Text>
-      <ControlledSwitch checked={args.checked} onCheckedChange={args.onCheckedChange} aria-labelledby="weekends-heading" />
+      <ControlledSwitch
+        checked={args.checked}
+        onCheckedChange={args.onCheckedChange}
+        aria-labelledby="weekends-heading"
+      />
     </Stack>
   ),
   play: async ({ canvas }) => {

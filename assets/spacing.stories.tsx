@@ -23,9 +23,8 @@ function SpacingSheet() {
       style={{ minHeight: '100vh', boxSizing: 'border-box', background: 'var(--bg-canvas)' }}
     >
       <Text variant="body" style={{ maxWidth: '44rem', color: 'var(--text-secondary)' }}>
-        Padding, margin and gaps come from one scale in rem, so space grows with the browser’s
-        font size. Components take a step as <code>$4</code>; stylesheets read{' '}
-        <code>--space-4</code>.
+        Padding, margin and gaps come from one scale in rem, so space grows with the browser’s font
+        size. Components take a step as <code>$4</code>; stylesheets read <code>--space-4</code>.
       </Text>
       <Stack as="ul" gap="$3" p="$0" m="$0" style={{ listStyle: 'none' }} aria-label="Steps">
         {steps.map(({ step, value, px }) => (

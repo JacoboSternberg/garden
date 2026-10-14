@@ -17,7 +17,14 @@ export type SwitchRowProps = Omit<SwitchProps, 'aria-label' | 'aria-labelledby'>
  * on the right. Clicking the label flips the switch too. `className` goes on
  * the row; every other prop goes to the Switch.
  */
-export function SwitchRow({ label, description, className, id, disabled, ...props }: SwitchRowProps) {
+export function SwitchRow({
+  label,
+  description,
+  className,
+  id,
+  disabled,
+  ...props
+}: SwitchRowProps) {
   const generatedId = useId();
   const switchId = id ?? generatedId;
   const labelId = `${switchId}-label`;
@@ -36,7 +43,13 @@ export function SwitchRow({ label, description, className, id, disabled, ...prop
       className={classes}
     >
       <Stack gap="$0_5" style={{ minWidth: 0 }}>
-        <Text variant="body" as="label" id={labelId} htmlFor={switchId} className="switch-row__label">
+        <Text
+          variant="body"
+          as="label"
+          id={labelId}
+          htmlFor={switchId}
+          className="switch-row__label"
+        >
           {label}
         </Text>
         {description !== undefined && (

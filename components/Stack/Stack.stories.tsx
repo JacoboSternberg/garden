@@ -102,14 +102,13 @@ export const Nested: Story = {
 export const LongContent: Story = {
   args: {
     style: { maxWidth: '16rem' },
-    children: [
-      'averyveryverylongsubdomainofaratherwordywebsite.example.com',
-      'social.site',
-    ].map((site) => (
-      <Text key={site} variant="body" style={item}>
-        {site}
-      </Text>
-    )),
+    children: ['averyveryverylongsubdomainofaratherwordywebsite.example.com', 'social.site'].map(
+      (site) => (
+        <Text key={site} variant="body" style={item}>
+          {site}
+        </Text>
+      ),
+    ),
   },
   play: async ({ canvas }) => {
     const long = canvas.getByText(/averyvery/);

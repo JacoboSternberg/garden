@@ -116,9 +116,24 @@ export const DisabledDark: Story = {
 };
 
 const settings = [
-  { key: 'weekends', label: 'Block on weekends', description: 'Saturday and Sunday stay quiet too', checked: true },
-  { key: 'quote', label: 'Show a quote on the blocked screen', description: 'A short line instead of a plain message', checked: true },
-  { key: 'wait', label: 'Ask me to wait before pausing early', description: 'A ten-second pause before a site reopens', checked: false },
+  {
+    key: 'weekends',
+    label: 'Block on weekends',
+    description: 'Saturday and Sunday stay quiet too',
+    checked: true,
+  },
+  {
+    key: 'quote',
+    label: 'Show a quote on the blocked screen',
+    description: 'A short line instead of a plain message',
+    checked: true,
+  },
+  {
+    key: 'wait',
+    label: 'Ask me to wait before pausing early',
+    description: 'A ten-second pause before a site reopens',
+    checked: false,
+  },
 ];
 
 /** The rows of a settings page, separated by the list that holds them. */
@@ -152,7 +167,8 @@ export const SettingsListDark: Story = {
 /** A long label wraps within its column; the switch stays put at the right. */
 export const LongContent: Story = {
   args: {
-    label: 'Keep every site on the list quiet, including the ones added from the popup while the garden is resting',
+    label:
+      'Keep every site on the list quiet, including the ones added from the popup while the garden is resting',
     description: 'This also covers subdomains such as averyveryverylongsubdomain.example.com',
   },
   play: async ({ canvas }) => {

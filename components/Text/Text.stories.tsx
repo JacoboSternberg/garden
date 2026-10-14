@@ -121,8 +121,8 @@ export const LongContent: Story = {
         averyveryverylongsubdomainofaratherwordywebsite.example.com is resting
       </Text>
       <Text variant="body" data-testid="body">
-        Come back when you are ready. The rest of the garden is still open to you, and it will
-        all be here, exactly as you left it.
+        Come back when you are ready. The rest of the garden is still open to you, and it will all
+        be here, exactly as you left it.
       </Text>
     </div>
   ),

@@ -115,10 +115,9 @@ function TokenSheet() {
   return (
     <div style={styles.page}>
       <Text variant="body" style={styles.intro}>
-        Components read only these tokens. Garden follows the browser: the light values apply
-        by default, and the dark values replace them when the browser prefers a dark color
-        scheme. This page itself uses the tokens, so it follows that setting, or
-        Storybook's Theme toolbar.
+        Components read only these tokens. Garden follows the browser: the light values apply by
+        default, and the dark values replace them when the browser prefers a dark color scheme. This
+        page itself uses the tokens, so it follows that setting, or Storybook's Theme toolbar.
       </Text>
       {light.groups.map((group) => (
         <table key={group.name} style={styles.table}>
