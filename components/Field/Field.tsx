@@ -80,7 +80,7 @@ export function Field({
           </Text>
         )
       ) : (
-        // TODO: Decide whether a caution leads with an icon; if so, add a
+        // TODO(GAR-44): Decide whether a caution leads with an icon; if so, add a
         // proper one in place of the design's placeholder triangle.
         <Text variant="caption" id={footerId} className="field__caution">
           {caution}
