@@ -1,0 +1,133 @@
+/* Garden's banners, from the "Banners" board of the design canvas and its
+   dark counterpart. Sizes are in rem; the comments give the design's px
+   values. Like Button's, a banner's padding and gaps are part of its shape,
+   so they live here rather than in Box or Stack props.
+
+   Three tones, never an alarm: each sets its fill and two colors that the
+   parts below read.
+   - --banner-tone: the inline message, the block title and the actions.
+   - --banner-icon: the tone's icon. */
+.banner--info {
+  --banner-tone: var(--info);
+  --banner-icon: var(--info);
+  background: var(--info-bg);
+}
+
+.banner--caution {
+  --banner-tone: var(--caution);
+  --banner-icon: var(--caution);
+  background: var(--caution-bg);
+}
+
+/* Calm keeps its words in ink; only the icon takes --calm. */
+.banner--calm {
+  --banner-tone: var(--text-primary);
+  --banner-icon: var(--calm);
+  background: var(--bg-calm);
+}
+
+.banner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  color: var(--banner-tone);
+}
+
+.banner__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--banner-icon);
+}
+
+.banner__icon svg,
+.banner__icon img {
+  width: 100%;
+  height: 100%;
+}
+
+.banner__message {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Text actions, buttons or links, take the tone's color instead of the link green. */
+.banner .button--link:not(:disabled) {
+  color: var(--banner-tone);
+}
+
+/* Inline: 10px corners, 10 × 12 padding, an 18px icon 10px from the
+   message in body-sm. Long messages wrap, with the icon on the first line. */
+.banner--inline {
+  gap: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+}
+
+.banner--inline .banner__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.0625rem;
+}
+
+/* The one action sits at the end. A compact button is 36px tall; pulling it
+   into the 20px line keeps the banner one line high and its hit area whole. */
+.banner__action {
+  flex: none;
+  margin: -0.5rem 0;
+}
+
+/* Block: 14px corners, 16 × 18 padding, a 20px icon 12px from the body. */
+.banner--block {
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  border-radius: 0.875rem;
+}
+
+.banner--block .banner__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.0625rem;
+}
+
+.banner__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* Title: body at 600 in the tone's color. The message under it is in ink. */
+.banner__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.banner--block .banner__message {
+  color: var(--text-primary);
+}
+
+/* Compact buttons, 12px under the message. */
+.banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* The dismiss is a 44px quiet ×, tucked into the top-right corner. */
+.banner--dismissable {
+  padding-right: 0.75rem;
+}
+
+.banner .banner__dismiss {
+  margin: -0.625rem -0.25rem 0 0;
+  color: var(--banner-tone);
+}
+
+.banner__dismiss .button__icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
