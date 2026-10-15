@@ -26,8 +26,6 @@ export default defineConfig({
     web_accessible_resources: [{ resources: ['blocked.html'], matches: ['<all_urls>'] }],
     // Icons: WXT writes `icons` from public/icon/<size>.png, the slate night
     // logo. See assets/logo/README.md.
-    // TODO(GAR-49): The logo reads too small in the toolbar; regenerate the
-    // icons so the art fills more of each canvas.
     // Firefox-only keys; Chrome flags unknown manifest keys, so they're left out there.
     ...(browser === 'firefox' && {
       // Firefox swaps the toolbar icon to suit the browser theme: its `light`

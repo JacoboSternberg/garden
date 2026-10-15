@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Garden logo: a painted sprout with two seed leaves growing from a mound of soil">
+<svg width="400" height="400" viewBox="25.75 26.75 349.75 349.75" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Garden logo: a painted sprout with two seed leaves growing from a mound of soil">
 <defs>
 <filter id="l10-paint" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="400">
 <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"></feTurbulence>
