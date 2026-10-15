@@ -10,6 +10,8 @@
 | `store/*/icon-128-store.png`                                | Chrome Web Store icon: the art at 96px with 16px of transparent padding, per the store's guidelines.                                              |
 | `store/*/icon-512.png`                                      | High-resolution icon for store listings and Firefox Add-ons.                                                                                      |
 
+The extension icons are cropped edge to edge: the painted disc touches all four sides of every file, so the logo reads as large as it can in the toolbar. The masters' `viewBox` is cropped to the disc for the same reason. The exception is `store/*/icon-128-store.png`, which keeps its 16px padding.
+
 Sizes: 16 (toolbar), 32 (toolbar at 2x, Windows), 48 (extensions page), 96 (Firefox at 2x), 128 (install dialog and stores).
 
 The painted brush texture comes from SVG filters, so keep the logo at 32px or larger in the product; below that its brushwork turns to mush.
