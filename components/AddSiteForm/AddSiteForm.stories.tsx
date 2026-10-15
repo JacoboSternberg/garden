@@ -32,9 +32,13 @@ export const WithError: Story = {
     const input = canvas.getByLabelText('Set aside a site');
     await userEvent.type(input, 'example');
     await userEvent.click(canvas.getByRole('button', { name: 'Add' }));
-    await expect(await canvas.findByRole('alert')).toHaveTextContent(
-      'That doesn’t look like a website address.',
-    );
+    await expect(
+      await canvas.findByText('That doesn’t look like a website address.'),
+    ).toBeVisible();
+    await expect(input).toHaveAccessibleDescription('That doesn’t look like a website address.');
     await expect(input).toHaveAttribute('aria-invalid', 'true');
+    // Editing the value clears the caution.
+    await userEvent.type(input, '.com');
+    await expect(input).not.toHaveAttribute('aria-invalid');
   },
 };

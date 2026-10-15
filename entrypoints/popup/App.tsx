@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Stack } from '@/components/Stack';
+import { Text } from '@/components/Text';
 import { AddSiteForm } from '@/components/AddSiteForm';
 import { BlockedSiteList } from '@/components/BlockedSiteList';
 import { addSite, removeSite } from '@/lib/blocklist';
@@ -46,8 +48,10 @@ export function App() {
   }
 
   return (
-    <main>
-      <h1>Garden</h1>
+    <Stack as="main" gap="$4" p="$5">
+      <Text variant="title-2" as="h1">
+        Garden
+      </Text>
       <AddSiteForm onAdd={handleAdd} />
       {sites !== null && (
         <BlockedSiteList
@@ -59,6 +63,6 @@ export function App() {
           }}
         />
       )}
-    </main>
+    </Stack>
   );
 }
