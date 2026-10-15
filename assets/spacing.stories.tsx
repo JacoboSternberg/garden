@@ -68,7 +68,7 @@ export const Scale: Story = {
     await step('Each step is its number of quarter rems', async () => {
       for (const { step: name } of steps) {
         const bar = canvasElement.querySelector(`[data-step="${name}"]`);
-        // `0_5` is half a quarter rem.
+        // `0_5` is half a quarter rem, `1_5` one and a half.
         const quarters = Number(name.replace('_', '.'));
         await expect(bar?.getBoundingClientRect().width).toBeCloseTo(quarters * 4);
       }

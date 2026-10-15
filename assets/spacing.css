@@ -1,8 +1,9 @@
 /* Garden's spacing scale: padding, margin and gaps. Steps are in rem so space
    grows with the browser's font size, alongside the type scale. Each step is
    named by its multiple of 0.25rem (4px at the default size), so --space-4 is
-   1rem; the comments give the px value. The one half step, --space-0_5, is
-   for tight pairs such as a label and its description.
+   1rem; the comments give the px value. Two half steps sit between them:
+   --space-0_5 for tight pairs such as a label and its description, and
+   --space-1_5 between a field and its label and helper line.
 
    Components take a step as `$4` (see components/Box/spacing.ts); stylesheets
    read the custom properties directly. The Foundations/Spacing story checks
@@ -11,6 +12,7 @@
   --space-0: 0; /* 0 */
   --space-0_5: 0.125rem; /* 2px */
   --space-1: 0.25rem; /* 4px */
+  --space-1_5: 0.375rem; /* 6px */
   --space-2: 0.5rem; /* 8px */
   --space-3: 0.75rem; /* 12px */
   --space-4: 1rem; /* 16px */

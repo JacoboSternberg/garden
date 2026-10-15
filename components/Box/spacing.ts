@@ -1,10 +1,11 @@
 import type { CSSProperties } from 'react';
 
-/** Steps of the spacing scale in assets/spacing.css: `$4` is `--space-4`, 1rem, and `$0_5` is `--space-0_5`, 0.125rem. */
+/** Steps of the spacing scale in assets/spacing.css: `$4` is `--space-4`, 1rem, and the half steps `$0_5` and `$1_5` are 0.125rem and 0.375rem. */
 export const spaceTokens = [
   '$0',
   '$0_5',
   '$1',
+  '$1_5',
   '$2',
   '$3',
   '$4',
