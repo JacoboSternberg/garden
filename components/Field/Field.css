@@ -1,0 +1,90 @@
+/* Garden's form fields, from the "Inputs" board of the design canvas. Sizes
+   are in rem; the comments give the design's px values.
+
+   Every field is a sunken well with a lichen edge, the height of a button.
+   The label sits 6px above it and the helper line 6px below; that spacing
+   comes from Stack, in Field.tsx. Garden has no red: a value that needs
+   another look is edged in --caution, with a gentle note in place of the
+   helper line. */
+
+/* Label: label 13 / 500 in --text-secondary, from Text. */
+.field--disabled .field__label {
+  color: var(--text-muted);
+}
+
+/* Caution: the note replaces the helper line, at 500 in --caution. */
+.field__caution {
+  font-weight: 500;
+  color: var(--caution);
+}
+
+/* The well every control shares: an input, select or textarea gets this
+   class from Field. 44px tall, 10px corners, 12px side padding, the full
+   width of its column; the value in body 15. */
+.field-control {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border-control);
+  border-radius: 0.625rem;
+  background: var(--bg-sunken);
+  /* Clears the browser's own invalid glow, e.g. Firefox's on a bad URL. */
+  box-shadow: none;
+  color: var(--text-primary);
+  font-family: var(--font-interface);
+  font-size: 0.9375rem;
+  line-height: 1.4375rem;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.field-control::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* Hover darkens the edge one step. */
+.field-control:enabled:hover:not(:focus, [aria-invalid='true']) {
+  border-color: var(--border-control-hover);
+}
+
+/* Focus lifts the fill to the surface, turns the edge --focus-ring and adds
+   the 2px ring 2px outside. Text fields show it on click too. */
+.field-control:focus {
+  border-color: var(--focus-ring);
+  background: var(--bg-surface);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Caution: the edge doubles to 2px, inset so the field doesn't shift, and
+   stays while the field is focused again. */
+.field-control[aria-invalid='true'] {
+  border-color: var(--caution);
+  box-shadow: inset 0 0 0 1px var(--caution);
+}
+
+/* Disabled: no fill, a --border-default edge, the value and placeholder in
+   --text-disabled. */
+.field-control:disabled {
+  border-color: var(--border-default);
+  background: transparent;
+  color: var(--text-disabled);
+  cursor: not-allowed;
+  /* Safari dims disabled fields on its own. */
+  opacity: 1;
+}
+
+.field-control:disabled::placeholder {
+  color: var(--text-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-control {
+    transition: none;
+  }
+}

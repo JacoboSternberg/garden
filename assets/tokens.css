@@ -30,12 +30,14 @@
   --text-muted: var(--lichen-600); /* Hints, timestamps, placeholders */
   --text-on-accent: var(--white); /* Labels on --accent */
   --text-link: var(--leaf-700); /* Inline links */
+  --text-disabled: var(--lichen-400); /* Value and placeholder in a disabled field. Never body copy */
 
   /* Border */
   --border-subtle: var(--lichen-100); /* Card edges, row separators */
   --border-default: var(--lichen-200); /* Section dividers */
   --border-decor: var(--lichen-400); /* Illustration, ornamental rules. Never a control edge */
   --border-control: var(--lichen-500); /* Inputs, checkboxes, toggle track off */
+  --border-control-hover: var(--lichen-700); /* Hover on a --border-control edge, one step darker */
   --focus-ring: var(--leaf-700); /* 2px ring, 2px offset, on every focusable */
 
   /* Accent */
@@ -77,12 +79,14 @@
     --text-muted: var(--ceramic-200);
     --text-on-accent: var(--lichen-900); /* Flips to dark ink on the lighter night accent */
     --text-link: var(--leaf-300);
+    --text-disabled: var(--ceramic-300);
 
     /* Border */
     --border-subtle: var(--ceramic-600);
     --border-default: var(--ceramic-500);
     --border-decor: var(--ceramic-400);
     --border-control: var(--ceramic-300);
+    --border-control-hover: var(--ceramic-200); /* Brightens at night */
     --focus-ring: var(--leaf-300);
 
     /* Accent */
