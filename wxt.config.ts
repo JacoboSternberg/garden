@@ -12,7 +12,7 @@ export default defineConfig({
   // sharing a name (e.g. `Empty`) would collide.
   // WXT adds these dirs to its defaults rather than replacing them.
   imports: { dirs: ['!**/*.stories.tsx'] },
-  manifest: ({ browser }) => ({
+  manifest: ({ browser, manifestVersion }) => ({
     name: 'Garden',
     description: 'A calm space for the sites you choose to step away from.',
     // Keep permissions minimal; add them only as features need them.
@@ -24,8 +24,22 @@ export default defineConfig({
     host_permissions: ['<all_urls>'],
     // The browser only redirects to extension pages that are web accessible.
     web_accessible_resources: [{ resources: ['blocked.html'], matches: ['<all_urls>'] }],
+    // Icons: WXT writes `icons` from public/icon/<size>.png, the slate night
+    // logo. See assets/logo/README.md.
+    // TODO(GAR-49): The logo reads too small in the toolbar; regenerate the
+    // icons so the art fills more of each canvas.
     // Firefox-only keys; Chrome flags unknown manifest keys, so they're left out there.
     ...(browser === 'firefox' && {
+      // Firefox swaps the toolbar icon to suit the browser theme: its `light`
+      // key is the icon shown on dark themes, `dark` the one on light themes.
+      // WXT merges this into the popup's action, which MV2 calls browser_action.
+      [manifestVersion === 2 ? 'browser_action' : 'action']: {
+        theme_icons: [16, 32].map((size) => ({
+          light: `icon/${size}.png`,
+          dark: `icon/light/${size}.png`,
+          size,
+        })),
+      },
       browser_specific_settings: {
         gecko: {
           // Permanent once the add-on is listed on AMO; never change it.
