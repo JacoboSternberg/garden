@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Garden logo: a painted sprout with two seed leaves growing from a mound of soil">
+<defs>
+<filter id="l10-paint" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="400">
+<feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="warp" scale="9" xChannelSelector="R" yChannelSelector="G" result="moved"></feDisplacementMap>
+<feTurbulence type="fractalNoise" baseFrequency="0.45 0.12" numOctaves="2" seed="3" result="grain"></feTurbulence>
+<feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.95" result="bristles"></feColorMatrix>
+<feComposite in="moved" in2="bristles" operator="in"></feComposite>
+</filter>
+<filter id="l10-wash" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="400">
+<feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="11" result="warp"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="warp" scale="22" xChannelSelector="R" yChannelSelector="G" result="moved"></feDisplacementMap>
+<feTurbulence type="fractalNoise" baseFrequency="0.6 0.05" numOctaves="2" seed="5" result="grain"></feTurbulence>
+<feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.75" result="bristles"></feColorMatrix>
+<feComposite in="moved" in2="bristles" operator="in"></feComposite>
+</filter>
+<g id="l10-leaf">
+<path d="M0 0 C20 -46 90 -56 124 -16 C110 22 40 28 0 0Z" fill="#46681F"></path>
+<path d="M8 -6 C36 -36 84 -42 114 -18" fill="none" stroke="#7CAC3C" stroke-width="14" stroke-linecap="round"></path>
+<path d="M30 -24 C56 -38 84 -38 104 -24" fill="none" stroke="#A2C86C" stroke-width="7" stroke-linecap="round"></path>
+<path d="M44 -32 C60 -38 76 -36 88 -30" fill="none" stroke="#C6D4B3" stroke-width="4" stroke-linecap="round"></path>
+<path d="M12 6 C44 18 84 16 112 -6" fill="none" stroke="#304619" stroke-width="8" stroke-linecap="round" opacity="0.8"></path>
+<path d="M2 0 C40 -10 80 -14 120 -16" fill="none" stroke="#1E2D0F" stroke-width="1.6" stroke-linecap="round" opacity="0.5"></path>
+</g>
+<filter id="l10-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="11" result="warp"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="warp" scale="22" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+</defs>
+
+<circle cx="200" cy="202" r="164" fill="#263049" filter="url(#l10-edge)"></circle>
+<g opacity="1" filter="url(#l10-wash)">
+<circle cx="200" cy="202" r="168" fill="#263049"></circle>
+<path d="M120 86 C170 70 230 70 280 88" fill="none" stroke="#97A7C5" stroke-width="30" stroke-linecap="round" opacity="0.16"></path>
+<path d="M70 150 C140 120 260 118 330 150" fill="none" stroke="#45577D" stroke-width="46" stroke-linecap="round" opacity="0.55"></path>
+<path d="M60 230 C150 260 250 262 342 226" fill="none" stroke="#97A7C5" stroke-width="40" stroke-linecap="round" opacity="0.16"></path>
+<path d="M110 310 C170 335 240 335 296 306" fill="none" stroke="#45577D" stroke-width="34" stroke-linecap="round" opacity="0.55"></path>
+</g>
+
+<g filter="url(#l10-paint)">
+<path d="M122 350 C146 324 254 320 280 348 C254 366 148 368 122 350Z" fill="#6A4416" opacity="0.95"></path>
+<path d="M126 348 C160 334 232 328 270 344" fill="none" stroke="#6A4416" stroke-width="10" stroke-linecap="round" opacity="0.9"></path>
+<path d="M128 353 C168 345 222 344 258 354" fill="none" stroke="#2A1F12" stroke-width="7" stroke-linecap="round" opacity="0.9"></path>
+<path d="M130 357 C176 368 224 368 262 358" fill="none" stroke="#2A1F12" stroke-width="9" stroke-linecap="round" opacity="0.8"></path>
+<path d="M146 334 C170 326 196 324 216 326" fill="none" stroke="#E39A45" stroke-width="5" stroke-linecap="round" opacity="0.55"></path>
+<path d="M226 328 C240 328 254 332 264 338" fill="none" stroke="#E39A45" stroke-width="4" stroke-linecap="round" opacity="0.55"></path>
+
+<path d="M200 336 C194 300 198 258 204 222" fill="none" stroke="#304619" stroke-width="9" stroke-linecap="round"></path>
+<path d="M202 330 C197 298 200 260 205 228" fill="none" stroke="#8BB94F" stroke-width="3" stroke-linecap="round"></path>
+<path d="M184 336 C194 330 208 330 220 336" fill="none" stroke="#6A4416" stroke-width="8" stroke-linecap="round" opacity="0.95"></path>
+<path d="M188 332 C196 328 204 328 212 330" fill="none" stroke="#E39A45" stroke-width="3" stroke-linecap="round" opacity="0.55"></path>
+
+<use href="#l10-leaf" transform="translate(204 222) scale(-1.25 1.25) rotate(-25)"></use>
+<use href="#l10-leaf" transform="translate(204 222) rotate(-25) scale(1.25)"></use>
+<path d="M232 182 L242 176" stroke="#EDB063" stroke-width="3" stroke-linecap="round"></path>
+<path d="M100 200 L112 194" stroke="#A2C86C" stroke-width="4" stroke-linecap="round"></path>
+<path d="M296 252 L310 248" stroke="#7CAC3C" stroke-width="4" stroke-linecap="round"></path>
+<path d="M196 104 L206 96" stroke="#C6D4B3" stroke-width="4" stroke-linecap="round"></path>
+<path d="M240 350 L248 349" stroke="#EEDFCC" stroke-width="3" stroke-linecap="round" opacity="0.55"></path>
+</g>
+</svg>
