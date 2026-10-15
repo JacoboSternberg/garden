@@ -36,7 +36,7 @@ type Story = StoryObj<typeof meta>;
 /**
  * Field renders the label and helper line and hands the control its id,
  * description and the shared `.field-control` well. LineInput is this with an
- * `input`; Select and TextArea will follow the same way.
+ * `input` and TextArea with a `textarea`; Select will follow the same way.
  */
 export const Default: Story = {
   play: async ({ canvas }) => {
