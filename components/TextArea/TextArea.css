@@ -1,0 +1,20 @@
+/* Garden's text area, from the "Text area" row of the Inputs board. Every
+   state comes from the shared well, .field-control in Field.css; this only
+   changes its shape. Sizes are in rem; the comments give the design's px
+   values. */
+
+/* Starts 96px tall with 10px × 12px padding, and only grows downward: with
+   its content where the browser can size fields to fit, and by dragging the
+   corner everywhere. */
+.field-control.text-area {
+  display: block;
+  height: auto;
+  min-height: 6rem;
+  padding: 0.625rem 0.75rem;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.field-control.text-area:disabled {
+  resize: none;
+}

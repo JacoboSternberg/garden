@@ -40,7 +40,7 @@ export interface FieldProps {
  * A labelled form field: the label above, the control, and a helper or
  * caution line below. Field wires the label and that line to the control and
  * holds the well styles every control shares (`.field-control` in
- * Field.css), so LineInput, and later Select and TextArea, only render their
+ * Field.css), so LineInput, TextArea and, later, Select only render their
  * element. Prefer those components; use Field directly for a new kind of
  * control.
  */
