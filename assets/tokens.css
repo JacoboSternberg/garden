@@ -57,6 +57,7 @@
   --info-bg: var(--slate-50); /* Info banner fill */
   --caution: var(--bark-600); /* Removing a site, ending a pause early */
   --caution-bg: var(--bark-50); /* Caution banner fill */
+  --calm: var(--lichen-900); /* Calm banner icon, on --bg-calm. Its text stays --text-primary */
 
   /* Glow */
   --glow: var(--bark-100); /* Warm wash by day, lantern highlights at night. Decorative */
@@ -106,6 +107,7 @@
     --info-bg: var(--glaze-slate);
     --caution: var(--lantern-300);
     --caution-bg: var(--glaze-amber);
+    --calm: var(--leaf-300); /* A lit leaf, while the text stays ink */
 
     /* Glow */
     --glow: var(--lantern-400);
