@@ -1,3 +1,7 @@
+import { Box } from '@/components/Box';
+import { Button } from '@/components/Button';
+import { Stack } from '@/components/Stack';
+import { Text } from '@/components/Text';
 import type { BlockedSite } from '@/lib/blocklist';
 
 interface BlockedSiteListProps {
@@ -7,25 +11,36 @@ interface BlockedSiteListProps {
 
 export function BlockedSiteList({ sites, onRemove }: BlockedSiteListProps) {
   if (sites.length === 0) {
-    return <p className="empty">No sites set aside yet.</p>;
+    return (
+      <Text variant="body" className="empty">
+        No sites set aside yet.
+      </Text>
+    );
   }
 
   return (
-    <ul className="site-list">
+    <Stack as="ul" gap="$1" p="$0" m="$0" style={{ listStyle: 'none' }}>
       {sites.map((site) => (
-        <li key={site.hostname}>
-          <span>{site.hostname}</span>
-          <button
-            type="button"
+        <Box
+          as="li"
+          key={site.hostname}
+          align="center"
+          justify="space-between"
+          style={{ gap: '0.75rem' }}
+        >
+          <Text variant="body">{site.hostname}</Text>
+          <Button
+            variant="quiet"
+            size="compact"
             aria-label={`Remove ${site.hostname}`}
             onClick={() => {
               onRemove(site.hostname);
             }}
           >
             Remove
-          </button>
-        </li>
+          </Button>
+        </Box>
       ))}
-    </ul>
+    </Stack>
   );
 }

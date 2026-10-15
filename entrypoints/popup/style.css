@@ -1,73 +1,11 @@
-/* Placeholder styles: layout only. Real tokens (palette, type) come from the Zaatar milestone. */
+/* The popup's ground. Everything else comes from the components and tokens. */
 :root {
   color-scheme: light dark;
-  font-family: Georgia, 'Times New Roman', serif;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-}
-
-main {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1.25rem;
-}
-
-h1 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-
-p {
-  margin: 0;
-}
-
-.add-site {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.add-site-row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.add-site-row input {
-  flex: 1 1 auto;
-  min-width: 0;
-  font: inherit;
-}
-
-.add-site-row button,
-.site-list button {
-  font: inherit;
-}
-
-.empty {
-  opacity: 0.75;
-}
-
-.site-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.site-list span {
-  overflow-wrap: anywhere;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
 }

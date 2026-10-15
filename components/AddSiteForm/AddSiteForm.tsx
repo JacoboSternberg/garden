@@ -1,4 +1,7 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
+import { Button } from '@/components/Button';
+import { LineInput } from '@/components/LineInput';
+import { Stack } from '@/components/Stack';
 
 interface AddSiteFormProps {
   /** Adds the site; resolves to an error message to show, or null on success. */
@@ -6,8 +9,6 @@ interface AddSiteFormProps {
 }
 
 export function AddSiteForm({ onAdd }: AddSiteFormProps) {
-  const inputId = useId();
-  const errorId = useId();
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -19,38 +20,31 @@ export function AddSiteForm({ onAdd }: AddSiteFormProps) {
 
   return (
     <form
-      className="add-site"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
       }}
     >
-      <label htmlFor={inputId}>Set aside a site</label>
-      <div className="add-site-row">
-        <input
-          id={inputId}
-          type="text"
+      <Stack direction="horizontal" gap="$2" align="flex-start">
+        <LineInput
+          label="Set aside a site"
+          caution={error ?? undefined}
           inputMode="url"
           autoComplete="off"
           spellCheck={false}
           placeholder="example.com"
           value={value}
-          aria-invalid={error !== null}
-          aria-describedby={error === null ? undefined : errorId}
+          style={{ flex: '1 1 auto', minWidth: 0 }}
           onChange={(event) => {
             setValue(event.target.value);
             setError(null);
           }}
         />
-        <button type="submit" disabled={value.trim() === ''}>
+        {/* Clears the label and its gap above the field (18px + 6px) so the button lines up with it. */}
+        <Button type="submit" variant="primary" m-t="$6" disabled={value.trim() === ''}>
           Add
-        </button>
-      </div>
-      {error !== null && (
-        <p id={errorId} className="add-site-error" role="alert">
-          {error}
-        </p>
-      )}
+        </Button>
+      </Stack>
     </form>
   );
 }
