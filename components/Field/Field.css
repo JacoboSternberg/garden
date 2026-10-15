@@ -12,21 +12,10 @@
   color: var(--text-muted);
 }
 
-/* Caution: the note replaces the helper line, at 500 in --caution, led by a triangle. */
+/* Caution: the note replaces the helper line, at 500 in --caution. */
 .field__caution {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-1);
   font-weight: 500;
   color: var(--caution);
-}
-
-/* 12px, centered on the 16px line. */
-.field__caution-icon {
-  flex: none;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-top: 0.125rem;
 }
 
 /* The well every control shares: an input, select or textarea gets this
