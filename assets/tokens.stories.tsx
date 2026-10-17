@@ -93,11 +93,15 @@ const styles = {
   },
 } satisfies Record<string, CSSProperties>;
 
-function Swatch({ value, ground }: { value: string; ground: CSSProperties }) {
+function Swatch({ token, value, ground }: { token: string; value: string; ground: CSSProperties }) {
+  // A shadow token is shown as the shadow of a chip on its mode's surface.
+  const paint = token.startsWith('--shadow-')
+    ? { boxShadow: value, background: ground.background }
+    : { background: value };
   return (
     <>
       <span style={ground}>
-        <span style={{ ...styles.chip, background: value }} />
+        <span style={{ ...styles.chip, ...paint }} />
       </span>
       <Text variant="code" style={styles.value}>
         {shortValue(value)}
@@ -153,10 +157,14 @@ function TokenSheet() {
                     <Text variant="code">{token}</Text>
                   </th>
                   <td style={styles.td}>
-                    {lightValue && <Swatch value={lightValue.value} ground={styles.lightGround} />}
+                    {lightValue && (
+                      <Swatch token={token} value={lightValue.value} ground={styles.lightGround} />
+                    )}
                   </td>
                   <td style={styles.td}>
-                    {darkValue && <Swatch value={darkValue.value} ground={styles.darkGround} />}
+                    {darkValue && (
+                      <Swatch token={token} value={darkValue.value} ground={styles.darkGround} />
+                    )}
                   </td>
                   <td style={styles.td}>
                     <Text variant="body-sm" style={styles.note}>
