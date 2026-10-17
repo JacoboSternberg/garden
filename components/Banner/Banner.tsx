@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import './Banner.css';
 
@@ -20,7 +22,7 @@ type BannerBase = {
   /** The message. */
   children: ReactNode;
   /**
-   * A stroke icon in place of the tone's own, e.g. a clock for a schedule.
+   * An icon in place of the tone's own, e.g. `<Icon name="clock" />` for a schedule.
    * It takes the tone's color and is hidden from screen readers.
    */
   icon?: ReactNode;
@@ -63,60 +65,12 @@ type BlockBannerProps = {
 
 export type BannerProps = BannerBase & (InlineBannerProps | BlockBannerProps);
 
-// TODO(GAR-47): Draw these and the dismiss × with Garden's shared icon
-// approach once there is one, instead of inline SVG here.
-/** The tones' own icons, from the design: i, a triangle, a check. */
-const toneIcons: Record<BannerTone, ReactNode> = {
-  info: (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v6M12 7.5v.5" />
-    </svg>
-  ),
-  caution: (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 4 3 20h18z" />
-      <path d="M12 10v4M12 17v.5" />
-    </svg>
-  ),
-  calm: (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12.5 10 17l9-10" />
-    </svg>
-  ),
+/** The tones' own icons: i, a triangle, a check. */
+const toneIcons: Record<BannerTone, IconName> = {
+  info: 'info-circle',
+  caution: 'alert-triangle',
+  calm: 'check',
 };
-
-const dismissIcon = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-  >
-    <path d="M6 6l12 12M18 6 6 18" />
-  </svg>
-);
 
 /**
  * A message in one of Garden's three tones, the full width of its column and
@@ -153,7 +107,7 @@ export function Banner({
       className={classes}
     >
       <span className="banner__icon" aria-hidden="true">
-        {icon ?? toneIcons[tone]}
+        {icon ?? <Icon name={toneIcons[tone]} />}
       </span>
       {isBlock ? (
         <>
@@ -169,7 +123,7 @@ export function Banner({
           {onDismiss !== undefined && (
             <Button
               variant="quiet"
-              icon={dismissIcon}
+              icon={<Icon name="x" />}
               aria-label="Dismiss"
               className="banner__dismiss"
               onClick={onDismiss}

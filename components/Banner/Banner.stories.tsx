@@ -1,25 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent } from 'storybook/test';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { Stack } from '@/components/Stack';
 import { Text } from '@/components/Text';
 import { Banner } from './Banner';
 import type { BannerProps } from './Banner';
-
-/** A clock, for messages about schedules. */
-const ClockIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-  >
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 2" />
-  </svg>
-);
 
 /**
  * The stories' args: an inline banner. Storybook can't infer args from
@@ -55,7 +42,7 @@ type Story = StoryObj<typeof meta>;
 
 /** One line in the tone's color, announced politely. */
 export const Inline: Story = {
-  args: { icon: <ClockIcon /> },
+  args: { icon: <Icon name="clock" /> },
   play: async ({ canvas }) => {
     const banner = canvas.getByRole('status');
     await expect(banner).toHaveTextContent('news.site opens again at 6:00 pm');
@@ -214,7 +201,7 @@ function AllTones() {
         <Text variant="overline" as="h2">
           Inline
         </Text>
-        <Banner tone="info" icon={<ClockIcon />}>
+        <Banner tone="info" icon={<Icon name="clock" />}>
           news.site opens again at 6:00 pm
         </Banner>
         <Banner tone="caution">Pausing early resets today’s rest</Banner>

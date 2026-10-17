@@ -1,0 +1,8 @@
+/* Icons render 18px, the design's inline size. Holders that want another
+   size, such as a block banner or an icon-only button (20px), set it on the
+   svg in their own CSS. */
+.icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
