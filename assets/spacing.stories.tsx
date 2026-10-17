@@ -17,11 +17,7 @@ const steps = [...spacingCss.matchAll(declaration)].map(([, step = '', value = '
 
 function SpacingSheet() {
   return (
-    <Stack
-      gap="$6"
-      p="$8"
-      style={{ minHeight: '100vh', boxSizing: 'border-box', background: 'var(--bg-canvas)' }}
-    >
+    <Stack gap="$6">
       <Text variant="body" style={{ maxWidth: '44rem', color: 'var(--text-secondary)' }}>
         Padding, margin and gaps come from one scale in rem, so space grows with the browser’s font
         size. Components take a step as <code>$4</code>; stylesheets read <code>--space-4</code>.
@@ -53,7 +49,7 @@ function SpacingSheet() {
 
 const meta = {
   title: 'Foundations/Spacing',
-  parameters: { layout: 'fullscreen' },
+  parameters: { canvas: { padding: 'var(--space-8)' } },
 } satisfies Meta;
 
 export default meta;

@@ -27,21 +27,8 @@ const meta = {
   argTypes: {
     name: { control: 'text', description: 'A Tabler icon name, e.g. clock or info-circle.' },
   },
-  parameters: { layout: 'centered' },
+  parameters: { canvas: { centered: true } },
   render: (args) => <IconPreview {...args} />,
-  decorators: [
-    (Story) => (
-      <div
-        style={{
-          padding: 'var(--space-6)',
-          background: 'var(--bg-canvas)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<IconStoryArgs>;
 
 export default meta;

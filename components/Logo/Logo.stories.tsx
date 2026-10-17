@@ -5,20 +5,7 @@ import { Logo, logoSizes } from './Logo';
 const meta = {
   component: Logo,
   args: { size: 56 },
-  parameters: { layout: 'centered' },
-  decorators: [
-    (Story) => (
-      <div
-        style={{
-          padding: 'var(--space-6)',
-          background: 'var(--bg-canvas)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <Story />
-      </div>
-    ),
-  ],
+  parameters: { canvas: { centered: true } },
 } satisfies Meta<typeof Logo>;
 
 export default meta;

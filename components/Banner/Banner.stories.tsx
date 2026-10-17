@@ -17,24 +17,7 @@ type InlineArgs = Extract<BannerProps, { layout?: 'inline' }>;
 const meta = {
   component: Banner,
   args: { tone: 'info', children: 'news.site opens again at 6:00 pm' },
-  parameters: { layout: 'fullscreen' },
-  decorators: [
-    (Story, { viewMode }) => (
-      <div
-        style={{
-          minHeight: viewMode === 'docs' ? undefined : '100vh',
-          boxSizing: 'border-box',
-          padding: 'var(--space-6)',
-          background: 'var(--bg-canvas)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <div style={{ maxWidth: '24rem' }}>
-          <Story />
-        </div>
-      </div>
-    ),
-  ],
+  parameters: { canvas: { maxWidth: '24rem' } },
 } satisfies Meta<InlineArgs>;
 
 export default meta;

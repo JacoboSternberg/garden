@@ -10,7 +10,8 @@ import type { ButtonVariant } from './Button';
 const marginControl = { control: 'select', options: [undefined, ...spaceTokens, 'auto'] } as const;
 
 const meta = {
-  component: Button,
+  // The button element's props, which the stories use (`disabled`, `type`).
+  component: Button<'button'>,
   args: { variant: 'primary', children: 'Add site', onClick: fn() },
   argTypes: {
     variant: { control: 'select', options: buttonVariants },
@@ -24,22 +25,6 @@ const meta = {
     'm-t': marginControl,
     'm-b': marginControl,
   },
-  parameters: { layout: 'fullscreen' },
-  decorators: [
-    (Story, { viewMode }) => (
-      <div
-        style={{
-          minHeight: viewMode === 'docs' ? undefined : '100vh',
-          boxSizing: 'border-box',
-          padding: 'var(--space-6)',
-          background: 'var(--bg-canvas)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof Button<'button'>>;
 
 export default meta;

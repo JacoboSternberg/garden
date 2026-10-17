@@ -65,11 +65,6 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '2rem',
-    minHeight: '100vh',
-    boxSizing: 'border-box',
-    padding: '2rem',
-    background: 'var(--bg-canvas)',
-    color: 'var(--text-primary)',
   },
   // Eleven columns, the longest scale, so steps line up across families.
   grid: {
@@ -129,7 +124,7 @@ function Palette() {
 
 const meta = {
   title: 'Foundations/Colors',
-  parameters: { layout: 'fullscreen' },
+  parameters: { canvas: { padding: 'var(--space-8)' } },
 } satisfies Meta;
 
 export default meta;

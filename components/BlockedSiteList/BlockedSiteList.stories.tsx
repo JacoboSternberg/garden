@@ -15,24 +15,7 @@ const meta = {
     ],
     onToggle: fn(),
   },
-  parameters: { layout: 'fullscreen' },
-  decorators: [
-    (Story, { viewMode }) => (
-      <div
-        style={{
-          minHeight: viewMode === 'docs' ? undefined : '100vh',
-          boxSizing: 'border-box',
-          padding: 'var(--space-6)',
-          background: 'var(--bg-canvas)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <div style={{ maxWidth: '23.75rem' }}>
-          <Story />
-        </div>
-      </div>
-    ),
-  ],
+  parameters: { canvas: { maxWidth: '23.75rem' } },
 } satisfies Meta<typeof BlockedSiteList>;
 
 export default meta;
