@@ -18,7 +18,8 @@
 
   /* Background */
   --bg-canvas: var(--lichen-0); /* The page behind everything; blocked screen ground */
-  --bg-surface: var(--white); /* Cards, popup body, menus */
+  --bg-surface: var(--white); /* Cards, popup body */
+  --bg-raised: var(--white); /* Menus and popovers floating over the page */
   --bg-sunken: var(--lichen-50); /* Inputs, wells, list backgrounds */
   --bg-calm: var(--sage-200); /* Selected row, the garden-is-resting state */
   --bg-calm-hover: var(--sage-100); /* Hover on rows and quiet buttons */
@@ -77,6 +78,7 @@
     /* Background */
     --bg-canvas: var(--ceramic-900);
     --bg-surface: var(--ceramic-800);
+    --bg-raised: var(--ceramic-700); /* A step lighter than the surface: at night, raised things lift by lightening, since a shadow barely shows */
     --bg-sunken: var(--ceramic-950); /* Inputs and wells sink below the surface */
     --bg-calm: var(--glaze-moss);
     --bg-calm-hover: var(--glaze-moss-dim);
