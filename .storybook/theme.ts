@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import type { Decorator, Preview } from '@storybook/react-vite';
 import tokensCss from '@/assets/tokens.css?raw';
 
@@ -7,6 +8,10 @@ import tokensCss from '@/assets/tokens.css?raw';
 // preview either mode Storybook copies the chosen block of tokens.css onto
 // :root, which then wins over the media query. The values still come only from
 // tokens.css.
+//
+// A Docs page renders every story of a component in one document, so one
+// story's :root would win for all of them. There each story is wrapped in an
+// element that takes its own theme, and :root is left to the browser.
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -32,6 +37,16 @@ const style = document.createElement('style');
 style.dataset.gardenTheme = '';
 document.head.append(style);
 
+// For the Docs page: the same declarations, scoped to a story's wrapper.
+const scopedStyle = document.createElement('style');
+scopedStyle.dataset.gardenScopedTheme = '';
+scopedStyle.textContent = (['light', 'dark'] as const)
+  .map(
+    (theme) => `[data-garden-theme='${theme}'] {${declarations[theme]} color-scheme: ${theme}; }`,
+  )
+  .join('\n');
+document.head.append(scopedStyle);
+
 function applyTheme(theme: Theme) {
   // :root:root outranks tokens.css's own :root rules, wherever they load.
   style.textContent =
@@ -43,8 +58,21 @@ function isTheme(value: unknown): value is Theme {
 }
 
 /** Applies the toolbar's (or a story's) `theme` global before the story renders. */
-export const withTheme: Decorator = (Story, { globals }) => {
-  applyTheme(isTheme(globals.theme) ? globals.theme : 'system');
+export const withTheme: Decorator = (Story, { globals, viewMode }) => {
+  const theme = isTheme(globals.theme) ? globals.theme : 'system';
+  if (viewMode === 'docs') {
+    applyTheme('system');
+    // `contents` keeps the wrapper out of the layout; custom properties still inherit through it.
+    return createElement(
+      'div',
+      {
+        'data-garden-theme': theme === 'system' ? undefined : theme,
+        style: { display: 'contents' },
+      },
+      Story(),
+    );
+  }
+  applyTheme(theme);
   return Story();
 };
 

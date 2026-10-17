@@ -1,0 +1,34 @@
+/* The resting card, from the "Resting card" section of the design's Banners
+   board and its dark counterpart. Sizes are in rem; the comments give the
+   design's px values.
+
+   One fill covers both modes: --glow-halo is the gradient (a turning leaf by
+   day, a lantern halo in the corner at night) over --bg-surface, which only
+   shows through the night halo. --glow-halo-edge is the night card's 1px
+   --border-subtle line, and nothing by day. */
+.resting-card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  /* The logo sits 14px from the text. */
+  gap: 0.875rem;
+  width: 100%;
+  /* 16px top and bottom, 18px right, 14px left. */
+  padding: 1rem 1.125rem 1rem 0.875rem;
+  border-radius: 0.875rem;
+  background: var(--glow-halo), var(--bg-surface);
+  /* Inset, so the edge doesn't change the card's size between modes. */
+  box-shadow: inset 0 0 0 1px var(--glow-halo-edge);
+  color: var(--text-primary);
+}
+
+.resting-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.resting-card__line {
+  color: var(--text-secondary);
+}

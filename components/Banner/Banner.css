@@ -91,6 +91,14 @@
   margin-top: 0.0625rem;
 }
 
+/* The painted logo in place of the tone's icon, e.g. the calm block's 40px
+   one, brings its own size; it sits 2px high to line up with the title. */
+.banner .banner__icon:has(> .logo) {
+  width: auto;
+  height: auto;
+  margin-top: -0.125rem;
+}
+
 .banner__body {
   display: flex;
   flex: 1 1 auto;
