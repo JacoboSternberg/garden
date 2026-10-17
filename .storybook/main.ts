@@ -5,10 +5,33 @@ import { mergeConfig } from 'vite';
 // Built from import.meta.url so this file doesn't need Node's types.
 const root = decodeURIComponent(new URL('..', import.meta.url).pathname);
 
+// The building blocks the other components are made from: their folders in
+// components/ are listed in Storybook under Primitives/, the rest under Components/.
+const primitives = ['Box', 'Icon', 'Stack', 'Text'];
+
+// Every folder except the primitives. A plain !(Box|…|Text) would also drop
+// folders that only start with one, such as TextArea (picomatch's negation
+// matches prefixes), so those are added back with Text?*.
+const notPrimitives = `@(!(${primitives.join('|')})|${primitives.map((name) => `${name}?*`).join('|')})`;
+
 const config: StorybookConfig = {
-  // Stories sit next to their component: components/Foo/Foo.tsx + components/Foo/Foo.stories.tsx.
-  // Design tokens get reference stories next to their stylesheet in assets/.
-  stories: ['../components/**/*.stories.tsx', '../assets/**/*.stories.tsx'],
+  // Stories sit next to their component: components/Foo/Foo.tsx + components/Foo/Foo.stories.tsx,
+  // titled from that path under their group (Components/Foo or Primitives/Foo), so they need no
+  // `title`; a new component lands in Components/. Design tokens get reference stories next to
+  // their stylesheet in assets/, titled Foundations/…. The sidebar follows this order.
+  stories: [
+    '../assets/**/*.stories.tsx',
+    {
+      directory: '../components',
+      files: `@(${primitives.join('|')})/*.stories.tsx`,
+      titlePrefix: 'Primitives',
+    },
+    {
+      directory: '../components',
+      files: `${notPrimitives}/*.stories.tsx`,
+      titlePrefix: 'Components',
+    },
+  ],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
   framework: '@storybook/react-vite',
   // Don't send usage data to Storybook; Garden's tooling sends nothing anywhere either.
