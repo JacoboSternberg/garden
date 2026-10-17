@@ -1,0 +1,39 @@
+/* The frame around each story in a Design System card: Garden's canvas, as in
+   Storybook, with the story's name above it. */
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+}
+
+.garden-preview {
+  display: flex;
+  flex-direction: column;
+}
+
+.garden-preview__story {
+  padding: var(--space-6);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.garden-preview__story + .garden-preview__story {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.garden-preview__name {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-technical);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.garden-preview__error {
+  margin: 0;
+  font-family: var(--font-interface);
+  font-size: 0.875rem;
+  color: var(--caution);
+}

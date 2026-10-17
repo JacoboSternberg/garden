@@ -23,7 +23,16 @@ const frameworkFreeImports = {
 };
 
 export default defineConfig([
-  { ignores: ['.output/', '.wxt/', 'node_modules/', 'storybook-static/', '!.storybook'] },
+  {
+    ignores: [
+      '.output/',
+      '.wxt/',
+      'node_modules/',
+      'storybook-static/',
+      '.design-system/',
+      '!.storybook',
+    ],
+  },
 
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -78,6 +87,14 @@ export default defineConfig([
     rules: {
       'no-restricted-imports': ['error', frameworkFreeImports],
     },
+  },
+
+  // Node scripts (pnpm design:build) report what they did on the console.
+  {
+    files: ['scripts/**'],
+    ignores: ['scripts/**/runtime/**'],
+    languageOptions: { globals: globals.node },
+    rules: { 'no-console': 'off' },
   },
 
   // Story conventions (CSF), for *.stories.tsx in components/ and assets/, and .storybook/.

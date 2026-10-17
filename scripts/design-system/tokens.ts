@@ -1,0 +1,186 @@
+// Turns Garden's stylesheets into the Design System's tokens.json, reading
+// them line by line as the Foundations stories do: one declaration per line,
+// with its usage in a trailing comment.
+import { copyFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+type Declaration = { name: string; value: string; comment?: string };
+type TokenEntry = { name: string; value: string | Record<string, string>; usage: string };
+type TypeStyle = {
+  name: string;
+  fontSize: string;
+  lineHeight?: string;
+  fontWeight?: number;
+  letterSpacing?: string;
+  usage: string;
+};
+
+const declarationLine = /^\s*--([\w-]+):\s*(.+?);\s*(?:\/\*\s*(.*?)\s*\*\/)?\s*$/;
+
+function declarations(css: string): Declaration[] {
+  return css.split('\n').flatMap((line) => {
+    const match = declarationLine.exec(line);
+    if (!match) return [];
+    const [, name = '', value = '', comment] = match;
+    return [{ name, value, comment }];
+  });
+}
+
+/** A value the page reads as a color: a hex, or `var(--x)` as the alias `{x}`. */
+function colorValue(value: string): string | undefined {
+  if (/^#[0-9a-f]{3,8}$/i.test(value)) return value.toLowerCase();
+  const alias = /^var\(--([\w-]+)\)$/.exec(value);
+  return alias ? `{${alias[1] ?? ''}}` : undefined;
+}
+
+const families: Record<string, string> = {
+  lichen: 'Lichen, the neutral stone scale',
+  sage: 'Sage, the muted green fills',
+  leaf: 'Leaf, the primary green',
+  bark: 'Bark, the supporting warm brown',
+  slate: 'Slate, the supporting blue',
+  ceramic: 'Ceramic, the dark-mode neutral',
+  lantern: 'Lantern, the dark-mode warm glow',
+  glaze: 'Glaze, a tinted dark for dark mode',
+  white: 'White',
+};
+
+function baseUsage({ name, comment }: Declaration): string {
+  const family = families[name.split('-')[0] ?? ''] ?? 'Base value';
+  const original = comment === '★' ? ' An original Garden 1 or Zen rock moodboard value.' : '';
+  const note = comment && comment !== '★' ? ` ${comment}.` : '';
+  return `${family}.${note}${original} A base value: components read the semantic tokens, never this.`;
+}
+
+export type TokensResult = {
+  tokens: object;
+  /** Semantic tokens tokens.json can't hold (gradients, `transparent`, display values), as CSS. */
+  extrasCss: string;
+  /** What didn't make it into tokens.json, for the README's note. */
+  skipped: string[];
+};
+
+export function buildTokens(root: string, outDir: string, meta: object): TokensResult {
+  const read = (path: string) => readFileSync(join(root, path), 'utf8');
+
+  // Colors: the semantic tokens first, by role, then the base scales they point at.
+  const [lightCss = '', darkCss = ''] = read('assets/tokens.css').split(
+    '@media (prefers-color-scheme: dark)',
+  );
+  const dark = new Map(declarations(darkCss).map((d) => [d.name, d]));
+  const colorTokens: TokenEntry[] = [];
+  const extras: { name: string; light: string; dark: string }[] = [];
+
+  for (const light of declarations(lightCss)) {
+    const night = dark.get(light.name);
+    const lightValue = colorValue(light.value);
+    const darkValue = night ? colorValue(night.value) : lightValue;
+    if (lightValue === undefined || darkValue === undefined) {
+      extras.push({ name: light.name, light: light.value, dark: night?.value ?? light.value });
+      continue;
+    }
+    const darkNote = night?.comment ? ` Dark mode: ${night.comment}.` : '';
+    colorTokens.push({
+      name: light.name,
+      value: { light: lightValue, dark: darkValue },
+      usage: `${light.comment ?? ''}.${darkNote}`.replace(/^\./, ''),
+    });
+  }
+
+  for (const base of declarations(read('assets/colors.css'))) {
+    const value = colorValue(base.value);
+    if (value !== undefined) colorTokens.push({ name: base.name, value, usage: baseUsage(base) });
+  }
+
+  // Spacing, with the px value from each line's comment.
+  const spacing = declarations(read('assets/spacing.css')).map((d) => ({
+    name: d.name,
+    value: d.value,
+    usage: `${d.comment ?? d.value} at the default font size. Through Box and Stack as $${d.name.replace('space-', '')}.`,
+  }));
+
+  // Type: the font stacks, the latin file of each variable font, and the scale in Text.css.
+  const fontsCss = read('assets/fonts.css');
+  const familyStacks = Object.fromEntries(
+    declarations(fontsCss).map((d) => [d.name.replace('font-', ''), d.value]),
+  );
+  const fonts = [
+    ...fontsCss.matchAll(/@import '(@fontsource-variable\/([\w-]+))\/wght\.css';/g),
+  ].map(([, pkg = '', slug = '']) => {
+    const css = readFileSync(join(root, 'node_modules', pkg, 'wght.css'), 'utf8');
+    const face = css.split(`/* ${slug}-latin-wght-normal */`)[1]?.split('}')[0] ?? '';
+    const field = (property: string) =>
+      new RegExp(`${property}:\\s*'?([^';]+)'?;`).exec(face)?.[1] ?? '';
+    const file = `${slug}-latin-wght-normal.woff2`;
+    copyFileSync(join(root, 'node_modules', pkg, 'files', file), join(outDir, 'fonts', file));
+    return {
+      family: field('font-family'),
+      file: `fonts/${file}`,
+      weight: field('font-weight'),
+      style: field('font-style'),
+    };
+  });
+
+  const groupNames: Record<string, string> = {
+    display: 'Display',
+    interface: 'Interface',
+    technical: 'Technical',
+  };
+  const groups = new Map<string, TypeStyle[]>();
+  for (const [, name = '', body = ''] of read('components/Text/Text.css').matchAll(
+    /\.text--([\w-]+) \{([^}]*)\}/g,
+  )) {
+    const property = (prop: string) => new RegExp(`${prop}:\\s*([^;]+);`).exec(body)?.[1];
+    const family = /var\(--font-(\w+)\)/.exec(property('font-family') ?? '')?.[1] ?? 'interface';
+    const comment = /\/\*\s*([\s\S]*?)\s*\*\//.exec(body)?.[1]?.replace(/\s+/g, ' ') ?? '';
+    const weight = property('font-weight');
+    const style: TypeStyle = {
+      name,
+      fontSize: property('font-size') ?? '1rem',
+      lineHeight: property('line-height'),
+      fontWeight: weight === undefined ? undefined : Number(weight),
+      letterSpacing: property('letter-spacing'),
+      usage: `${comment} <Text variant="${name}">.`,
+    };
+    groups.set(family, [...(groups.get(family) ?? []), style]);
+  }
+
+  const tokens = {
+    name: 'Garden',
+    version: 1,
+    meta,
+    color: {
+      themes: [
+        { id: 'light', name: 'Light' },
+        { id: 'dark', name: 'Dark' },
+      ],
+      tokens: colorTokens,
+    },
+    type: {
+      fonts,
+      families: familyStacks,
+      groups: [...groups].map(([family, styles]) => ({
+        name: groupNames[family] ?? family,
+        family,
+        styles,
+      })),
+    },
+    spacing: { tokens: spacing },
+  };
+
+  // The page compiles tokens.json to `:root, [data-theme="light"]` and
+  // `[data-theme="dark"]`, so the extras follow the same selectors.
+  const block = (selector: string, theme: 'light' | 'dark') =>
+    `${selector} {\n${extras.map((e) => `  --${e.name}: ${e[theme]};`).join('\n')}\n}`;
+  const extrasCss = [
+    '/* Semantic tokens tokens.json cannot hold, from assets/tokens.css. */',
+    block(':root,\n[data-theme="light"]', 'light'),
+    block('[data-theme="dark"]', 'dark'),
+  ].join('\n');
+
+  return {
+    tokens,
+    extrasCss,
+    skipped: extras.map((e) => `--${e.name}`),
+  };
+}

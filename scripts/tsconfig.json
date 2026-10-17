@@ -1,0 +1,10 @@
+{
+  // Node scripts run with `node` (type stripping), so they get Node's types on
+  // top of the extension's settings. `pnpm compile` checks them too.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["**/*", "../.wxt/wxt.d.ts"],
+  "exclude": []
+}

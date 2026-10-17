@@ -1,0 +1,93 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Garden: cover</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--bg-canvas);
+      }
+      .cover {
+        position: relative;
+        width: 960px;
+        height: 288px;
+        overflow: hidden;
+        background: var(--bg-canvas);
+      }
+      .cover svg {
+        position: absolute;
+        inset: 0;
+      }
+      .leaf-deep {
+        fill: var(--leaf-700);
+      }
+      .leaf {
+        fill: var(--leaf-500);
+      }
+      .sage {
+        fill: var(--sage-300);
+      }
+      .bark {
+        fill: var(--bark-300);
+      }
+      .stone {
+        fill: var(--slate-500);
+      }
+      .rake {
+        fill: none;
+        stroke: var(--border-decor);
+        stroke-width: 1;
+      }
+      .name {
+        position: absolute;
+        left: var(--space-10);
+        bottom: var(--space-10);
+        max-width: 440px;
+        margin: 0;
+      }
+      .name h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 120px;
+        line-height: 0.92;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--text-primary);
+      }
+      .name p {
+        margin: var(--space-3) 0 0;
+        font-family: var(--font-interface);
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--text-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cover">
+      <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+        <!--
+          Blocks: leaf-700 × 464 by 88, leaf-500 × 384 by 64, sage-300 × 288 by 64, bark-300 × 192 by 48, one slate-500 stone (r 16).
+          Arrangement: terraces stepping down a hillside from the right edge, each a step wider, bleeding off the right, like terraced tea fields.
+          Pattern: four raked hairline rings around the stone in border-decor; the README's zen rock gardens and serif voice call for a few rules, not a field.
+          Scales: terrace heights space-12 and space-16 (88 = space-16 + space-6), ring pitch space-4, stone radius space-4; square corners, as Garden has no radius tokens.
+        -->
+        <rect class="bark" x="768" y="24" width="192" height="48" />
+        <rect class="sage" x="672" y="72" width="288" height="64" />
+        <rect class="leaf" x="576" y="136" width="384" height="64" />
+        <rect class="leaf-deep" x="496" y="200" width="464" height="88" />
+        <circle class="rake" cx="856" cy="48" r="32" />
+        <circle class="rake" cx="856" cy="48" r="48" />
+        <circle class="rake" cx="856" cy="48" r="64" />
+        <circle class="rake" cx="856" cy="48" r="80" />
+        <circle class="stone" cx="856" cy="48" r="16" />
+      </svg>
+      <div class="name">
+        <h1>Garden</h1>
+        <p>A quiet place for the sites you set aside.</p>
+      </div>
+    </div>
+  </body>
+</html>
