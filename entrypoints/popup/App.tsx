@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { startTransition, useEffect, useState } from 'react';
 import { Logo } from '@/components/Logo';
 import { RestingCard } from '@/components/RestingCard';
 import { Stack } from '@/components/Stack';
@@ -25,7 +25,20 @@ export function App() {
       },
     );
     // Storage is the source of truth; the list re-renders on every change.
-    const unwatch = blockedSites.watch(setSites);
+    // A change that adds a site goes through a transition, so its row
+    // animates in; anything else (a toggle) applies at once.
+    const unwatch = blockedSites.watch((value, previous) => {
+      const gainsSite = value.some(
+        (site) => !previous.some((old) => old.hostname === site.hostname),
+      );
+      if (gainsSite) {
+        startTransition(() => {
+          setSites(value);
+        });
+      } else {
+        setSites(value);
+      }
+    });
     return () => {
       active = false;
       unwatch();
@@ -53,7 +66,9 @@ export function App() {
   const state = gardenState(sites ?? []);
 
   return (
-    <Stack as="main" style={{ maxHeight: '37.5rem' }}>
+    // A fixed height, the browser's limit for popups: a popup that resized with
+    // its content would cancel the view transitions on the list.
+    <Stack as="main" style={{ height: '37.5rem' }}>
       <Stack direction="horizontal" align="center" gap="$3" p-x="$5" p-t="$5" p-b="$1">
         <Logo size={40} />
         <Text variant="title-2" as="h1">
@@ -65,21 +80,21 @@ export function App() {
         <Stack gap="$5" p-x="$5" p-t="$4" p-b="$5" style={{ flex: '1 1 auto', minHeight: 0 }}>
           <RestingCard title={state.title}>{state.line}</RestingCard>
           <AddSiteForm onAdd={handleAdd} />
-          {sites.length > 0 && (
-            <Stack as="section" gap="$1" style={{ flex: '1 1 auto', minHeight: 0 }}>
-              <Text variant="title-3" as="h2">
-                Manage your sites
-              </Text>
-              <BlockedSiteList
-                sites={sites}
-                onToggle={(hostname, enabled) => {
-                  handleToggle(hostname, enabled).catch((error: unknown) => {
-                    console.error('Garden: could not update the site', error);
-                  });
-                }}
-              />
-            </Stack>
-          )}
+          {/* Mounted even while empty: React doesn't animate a row in when the
+              list around it mounts in the same update. */}
+          <Stack as="section" gap="$1" style={{ flex: '1 1 auto', minHeight: 0 }}>
+            <Text variant="title-3" as="h2">
+              Manage your sites
+            </Text>
+            <BlockedSiteList
+              sites={sites}
+              onToggle={(hostname, enabled) => {
+                handleToggle(hostname, enabled).catch((error: unknown) => {
+                  console.error('Garden: could not update the site', error);
+                });
+              }}
+            />
+          </Stack>
         </Stack>
       )}
     </Stack>

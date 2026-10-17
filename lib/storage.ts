@@ -26,7 +26,7 @@ function orEmptyList<Old>(migrate: (old: Old) => BlockedSite[]): (old: Old) => B
   };
 }
 
-/** The user's block list, in the order sites were added. */
+/** The user's block list, newest site first. */
 export const blockedSites = storage.defineItem<BlockedSite[]>('local:blockedSites', {
   fallback: [],
   version: 2,
