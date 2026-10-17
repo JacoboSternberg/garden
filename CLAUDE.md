@@ -54,7 +54,7 @@ Commands: `pnpm dev`, `pnpm dev:firefox`, `pnpm build`, `pnpm build:firefox`, `p
 - `@ts-expect-error` needs a description; other `@ts-` comments are banned.
 - Don't silence rules with `eslint-disable` without a comment explaining why.
 - Prettier formats everything (defaults plus `singleQuote` and `printWidth: 100`, in `.prettierrc.json`); a project hook in `.claude/settings.json` formats each file Claude edits. `assets/tokens.css` is in `.prettierignore` because its stories parse it line by line.
-- CI runs `compile`, `lint`, `format:check`, `build`, `build:firefox` and `build-storybook` on every PR, plus `test:stories` when a PR touches what stories depend on (components, lib, styles, Storybook/Vitest config, dependencies, the workflow). Extend that path filter in `.github/workflows/ci.yml` if stories gain new dependencies.
+- CI runs `compile`, `lint`, `format:check`, `test:unit`, `build`, `build:firefox` and `build-storybook` on every PR, plus `test:stories` when a PR touches what stories depend on (components, lib, styles, Storybook/Vitest config, dependencies, the workflow). Extend that path filter in `.github/workflows/ci.yml` if stories gain new dependencies.
 
 ## Milestones (Linear)
 
