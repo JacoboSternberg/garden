@@ -5,6 +5,24 @@ import { AddSiteForm } from './AddSiteForm';
 const meta = {
   component: AddSiteForm,
   args: { onAdd: fn((): Promise<string | null> => Promise.resolve(null)) },
+  parameters: { layout: 'fullscreen' },
+  decorators: [
+    (Story, { viewMode }) => (
+      <div
+        style={{
+          minHeight: viewMode === 'docs' ? undefined : '100vh',
+          boxSizing: 'border-box',
+          padding: 'var(--space-6)',
+          background: 'var(--bg-canvas)',
+          color: 'var(--text-primary)',
+        }}
+      >
+        <div style={{ maxWidth: '23.75rem' }}>
+          <Story />
+        </div>
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof AddSiteForm>;
 
 export default meta;
@@ -60,3 +78,6 @@ export const WithError: Story = {
     await expect(input).not.toHaveAttribute('aria-invalid');
   },
 };
+
+/** Pinned to dark mode, so its test also checks dark-mode contrast. */
+export const Dark: Story = { globals: { theme: 'dark' } };
