@@ -10,7 +10,7 @@
   padding: var(--space-1_5);
   border: 1px solid var(--border-subtle);
   border-radius: 0.875rem;
-  background: var(--bg-surface);
+  background: var(--bg-raised);
   box-shadow: var(--shadow-overlay);
   color: var(--text-primary);
 }
