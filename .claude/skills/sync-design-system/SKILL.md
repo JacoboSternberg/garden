@@ -29,7 +29,7 @@ All three are saved under the scratchpad. Use the saved paths below. If `garden-
 People can edit tokens on the artifact's page. Saving there rewrites `tokens.json` and sets the index's `lastChange.via` to `"page"`.
 
 - Compare the published `tokens.json`'s sha256, which the read result reports, with `files["tokens.json"]` in the published `garden-sync.json`.
-- Ignore the files the page generates itself (`tokens.css`, `manifest.json`, `api/…`). They are never in `garden-sync.json`, and the build never touches them.
+- Ignore the files the page generates itself (`manifest.json`, `api/…`). They are never in `garden-sync.json`, and the build never touches them. `tokens.css` is the build's, not the page's: it has no "generated from tokens.json" first line, so the page leaves it alone, and a token edit on the page doesn't reach it until the edit is brought into the code.
 - If they differ, someone edited tokens on the page. Show the differing tokens (name, value per theme, published vs. built).
 - Then stop and ask:
   - **Bring them into the code:** edit `assets/colors.css`, `assets/tokens.css` or `assets/spacing.css` on a branch for a new GAR issue and open a PR. Re-sync after it merges.
