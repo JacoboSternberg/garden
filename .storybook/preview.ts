@@ -5,6 +5,7 @@ import '@/assets/tokens.css';
 import '@/assets/fonts.css';
 import '@/assets/spacing.css';
 import '@/entrypoints/popup/style.css';
+import { withCanvas } from './canvas';
 import { themeGlobalType, withTheme } from './theme';
 
 const preview: Preview = {
@@ -14,8 +15,13 @@ const preview: Preview = {
   // Stories can pin one with `globals: { theme: 'dark' }`.
   globalTypes: { theme: themeGlobalType },
   initialGlobals: { theme: 'system' },
-  decorators: [withTheme],
+  // Later decorators wrap earlier ones: the theme wraps the canvas, so on the
+  // Docs page the canvas reads its story's theme.
+  decorators: [withCanvas, withTheme],
   parameters: {
+    // The canvas decorator fills the frame and spaces the story; stories
+    // adjust it with the `canvas` parameter (see canvas.ts) instead of their own wrapper.
+    layout: 'fullscreen',
     // Accessibility violations fail the story's test (pnpm test:stories), not just warn.
     a11y: { test: 'error' },
     // Stories set their ground from the color tokens, so the Theme toolbar

@@ -15,23 +15,6 @@ const meta = {
     as: { control: 'select', options: [undefined, 'h1', 'h2', 'h3', 'p', 'span', 'label'] },
   },
   // Pages set text on the canvas ground; tokens follow the browser's light or dark mode.
-  parameters: { layout: 'fullscreen' },
-  decorators: [
-    (Story, { viewMode }) => (
-      <div
-        style={{
-          // Fill the canvas in story view; on the docs page each preview sizes to fit.
-          minHeight: viewMode === 'docs' ? undefined : '100vh',
-          boxSizing: 'border-box',
-          padding: '1.5rem',
-          background: 'var(--bg-canvas)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof Text>;
 
 export default meta;

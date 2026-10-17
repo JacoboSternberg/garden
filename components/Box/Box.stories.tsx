@@ -34,22 +34,6 @@ const meta = {
     'm-t': marginControl,
     'm-b': marginControl,
   },
-  parameters: { layout: 'fullscreen' },
-  decorators: [
-    (Story, { viewMode }) => (
-      <div
-        style={{
-          minHeight: viewMode === 'docs' ? undefined : '100vh',
-          boxSizing: 'border-box',
-          padding: 'var(--space-6)',
-          background: 'var(--bg-canvas)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof Box>;
 
 export default meta;

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ComponentType } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent } from 'storybook/test';
 import { Stack } from '@/components/Stack';
@@ -11,6 +12,8 @@ import type { SwitchProps } from './Switch';
  * args from SwitchProps' union of names, so the stories use this half of it.
  */
 type LabelledSwitchProps = Extract<SwitchProps, { 'aria-label': string }>;
+
+const LabelledSwitch: ComponentType<LabelledSwitchProps> = Switch;
 
 /** Holds the value itself, starting from `checked`, as a page wired to storage would. */
 function ControlledSwitch({ checked: initial, onCheckedChange, ...props }: SwitchProps) {
@@ -28,24 +31,8 @@ function ControlledSwitch({ checked: initial, onCheckedChange, ...props }: Switc
 }
 
 const meta = {
-  component: Switch,
+  component: LabelledSwitch,
   args: { 'aria-label': 'Block on weekends', checked: false, onCheckedChange: fn() },
-  decorators: [
-    (Story, { viewMode }) => (
-      <div
-        style={{
-          minHeight: viewMode === 'docs' ? undefined : '100vh',
-          boxSizing: 'border-box',
-          padding: 'var(--space-6)',
-          background: 'var(--bg-canvas)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <Story />
-      </div>
-    ),
-  ],
-  parameters: { layout: 'fullscreen' },
 } satisfies Meta<LabelledSwitchProps>;
 
 export default meta;

@@ -28,24 +28,7 @@ const meta = {
     checked: false,
     onCheckedChange: fn(),
   },
-  parameters: { layout: 'fullscreen' },
-  decorators: [
-    (Story, { viewMode }) => (
-      <div
-        style={{
-          minHeight: viewMode === 'docs' ? undefined : '100vh',
-          boxSizing: 'border-box',
-          padding: 'var(--space-6)',
-          background: 'var(--bg-canvas)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <div style={{ maxWidth: '30rem' }}>
-          <Story />
-        </div>
-      </div>
-    ),
-  ],
+  parameters: { canvas: { maxWidth: '30rem' } },
 } satisfies Meta<typeof SwitchRow>;
 
 export default meta;

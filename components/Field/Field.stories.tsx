@@ -10,24 +10,7 @@ const meta = {
     hint: 'Shown on the blocked screen',
     children: (control) => <input type="text" placeholder="Evening calm" {...control} />,
   },
-  parameters: { layout: 'fullscreen' },
-  decorators: [
-    (Story, { viewMode }) => (
-      <div
-        style={{
-          minHeight: viewMode === 'docs' ? undefined : '100vh',
-          boxSizing: 'border-box',
-          padding: 'var(--space-6)',
-          background: 'var(--bg-canvas)',
-          color: 'var(--text-primary)',
-        }}
-      >
-        <div style={{ maxWidth: '24rem' }}>
-          <Story />
-        </div>
-      </div>
-    ),
-  ],
+  parameters: { canvas: { maxWidth: '24rem' } },
 } satisfies Meta<typeof Field>;
 
 export default meta;

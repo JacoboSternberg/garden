@@ -54,11 +54,6 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '2rem',
-    minHeight: '100vh',
-    boxSizing: 'border-box',
-    padding: '2rem',
-    background: 'var(--bg-canvas)',
-    color: 'var(--text-primary)',
   },
   intro: { maxWidth: '44rem', color: 'var(--text-secondary)' },
   table: { width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' },
@@ -180,7 +175,7 @@ function TokenSheet() {
 
 const meta = {
   title: 'Foundations/Semantic tokens',
-  parameters: { layout: 'fullscreen' },
+  parameters: { canvas: { padding: 'var(--space-8)' } },
 } satisfies Meta;
 
 export default meta;
