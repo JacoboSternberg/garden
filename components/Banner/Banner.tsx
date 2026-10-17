@@ -34,7 +34,9 @@ type BannerBase = {
 } & Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'role' | 'title'>;
 
 type InlineBannerProps = {
+  /** The banner's tone: `info`, `caution` or `calm`. */
   tone: BannerTone;
+  /** `inline` (the default) is one line; `block` adds a title, actions and a dismiss. */
   layout?: 'inline';
   /** One text action pushed to the end, e.g. an Undo: a compact `link` Button. */
   action?: ReactNode;
@@ -44,6 +46,7 @@ type InlineBannerProps = {
 };
 
 type BlockBannerProps = {
+  /** `block` adds a title, actions and a dismiss; `inline` is one line. */
   layout: 'block';
   /** A short title in the tone's color, above the message. */
   title: string;
@@ -52,11 +55,13 @@ type BlockBannerProps = {
   action?: never;
 } & (
   | {
+      /** The banner's tone: `info`, `caution` or `calm`. */
       tone: 'info' | 'calm';
       /** Adds a quiet × that calls this. Leave it out to keep the banner until it no longer applies. */
       onDismiss?: () => void;
     }
   | {
+      /** The banner's tone: `info`, `caution` or `calm`. */
       tone: 'caution';
       /** A caution never dismisses; it is answered by its actions. */
       onDismiss?: never;

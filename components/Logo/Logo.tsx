@@ -13,6 +13,7 @@ export const logoSizes = [32, 40, 48, 56, 64] as const;
 export type LogoSize = (typeof logoSizes)[number];
 
 type LogoProps = {
+  /** Width and height in px, from the offered sizes; never below 32. */
   size: LogoSize;
   /**
    * What the logo is called for screen readers. It is decorative by default,

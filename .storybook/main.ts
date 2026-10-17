@@ -34,6 +34,10 @@ const config: StorybookConfig = {
   ],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
   framework: '@storybook/react-vite',
+  // Props tables from the TypeScript checker rather than the default react-docgen, which reads
+  // each file alone: it showed imported types (BlockedSite[]) and the option types derived
+  // from const lists ((typeof buttonVariants)[number]) as `unknown`.
+  typescript: { reactDocgen: 'react-docgen-typescript' },
   // Don't send usage data to Storybook; Garden's tooling sends nothing anywhere either.
   core: { disableTelemetry: true },
   viteFinal: (viteConfig) => mergeConfig(viteConfig, { resolve: { alias: { '@': root } } }),
