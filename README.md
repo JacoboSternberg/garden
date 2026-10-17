@@ -37,7 +37,9 @@ pnpm compile          # type-check only
 pnpm lint             # ESLint (pnpm lint:fix to auto-fix)
 pnpm format           # Prettier: format every file (pnpm format:check to only check)
 pnpm build-storybook  # static Storybook → storybook-static/
+pnpm test:unit        # unit tests for lib/ (the *.test.ts files), in Node
 pnpm test:stories     # run every story as a test (first: pnpm exec playwright install chromium)
+pnpm test             # both
 ```
 
 ### Formatting
