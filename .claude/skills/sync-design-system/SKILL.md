@@ -24,6 +24,8 @@ Read these together, with the Artifact tool's `read` action and the artifact's `
 
 All three are saved under the scratchpad. Use the saved paths below. If `garden-sync.json` isn't published, the artifact was never synced: build without `--since` and publish every file (step 5).
 
+In the same message, list the artifact's files with the `list` action, `scope: "files"` and the `url`. The Artifact tool refuses to replace a published file this session hasn't read or listed, and listing them is how step 5 can replace them without pulling their contents into the conversation.
+
 ## 3. Look for edits made on the page
 
 People can edit tokens on the artifact's page. Saving there rewrites `tokens.json` and sets the index's `lastChange.via` to `"page"`.
@@ -69,7 +71,7 @@ File contents never go into the conversation. Everything is sent from disk.
      - Leave out the images uploaded in step 1.
      - Send `project/components/index.d.ts` as `{ "from": "project/components/index.d.ts", "contentType": "text/plain" }`.
      - Add `"project/<path>": null` for each removal the user approved.
-4. **If the publish is refused** because the artifact changed meanwhile: read the index and the changed files again, redo step 3 (page edits) and the index, and publish once more. If it's refused a second time, tell the user and stop.
+4. **If the publish is refused** because the artifact changed meanwhile: read the index and the changed files again, list the files again, redo step 3 (page edits) and the index, and publish once more. If it's refused a second time, tell the user and stop.
 
 ## 6. Report
 
