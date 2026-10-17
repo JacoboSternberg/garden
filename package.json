@@ -22,7 +22,9 @@
     "format:check": "prettier . --check",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test:stories": "vitest run",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit --passWithNoTests",
+    "test:stories": "vitest run --project 'storybook*'",
     "design:build": "node scripts/design-system/build.ts",
     "postinstall": "wxt prepare"
   },

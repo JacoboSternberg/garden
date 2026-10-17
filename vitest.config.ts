@@ -1,15 +1,30 @@
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
+import { WxtVitest } from 'wxt/testing/vitest-plugin';
 
-// Runs every story as a test in headless Chromium: it must render, its play
-// function must pass, and it must have no accessibility violations.
-// See https://storybook.js.org/docs/writing-tests/integrations/vitest-addon
-// Stories tagged `motion` run a second time with reduced motion, so their play
-// functions can check the still fallback.
+// Three projects:
+// - `unit` (pnpm test:unit): the `*.test.ts` files beside the code in lib/, in
+//   Node. WXT's plugin provides its auto-imports (e.g. `storage`) and an
+//   in-memory `fakeBrowser` for extension APIs.
+// - `storybook` (pnpm test:stories): every story as a test in headless
+//   Chromium. It must render, its play function must pass, and it must have
+//   no accessibility violations.
+//   See https://storybook.js.org/docs/writing-tests/integrations/vitest-addon
+// - `storybook-reduced-motion`: stories tagged `motion` a second time with
+//   reduced motion, so their play functions can check the still fallback.
 export default defineConfig({
   test: {
     projects: [
+      {
+        extends: true,
+        plugins: [WxtVitest()],
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: ['lib/**/*.test.ts'],
+        },
+      },
       {
         extends: true,
         // Reads .storybook/main.ts, so stories, the `@/` alias and global styles match Storybook.
