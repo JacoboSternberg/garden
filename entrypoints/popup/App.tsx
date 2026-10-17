@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
+import { Logo } from '@/components/Logo';
+import { RestingCard } from '@/components/RestingCard';
 import { Stack } from '@/components/Stack';
 import { Text } from '@/components/Text';
 import { AddSiteForm } from '@/components/AddSiteForm';
 import { BlockedSiteList } from '@/components/BlockedSiteList';
-import { addSite, removeSite } from '@/lib/blocklist';
+import { addSite, setSiteEnabled } from '@/lib/blocklist';
 import type { BlockedSite } from '@/lib/blocklist';
 import { blockedSites } from '@/lib/storage';
+import { gardenState } from './gardenState';
 
 export function App() {
   // null until storage has been read, so the empty state doesn't flash.
@@ -34,34 +37,50 @@ export function App() {
     if (!result.ok) {
       switch (result.reason) {
         case 'invalid':
-          return 'That doesn’t look like a website address.';
+          return 'That doesn’t look like a web address';
         case 'duplicate':
-          return `${result.hostname ?? 'That site'} is already set aside.`;
+          return `${result.hostname ?? 'That site'} is already in your garden`;
       }
     }
     await blockedSites.setValue(result.sites);
     return null;
   }
 
-  async function handleRemove(hostname: string) {
-    await blockedSites.setValue(removeSite(await blockedSites.getValue(), hostname));
+  async function handleToggle(hostname: string, enabled: boolean) {
+    await blockedSites.setValue(setSiteEnabled(await blockedSites.getValue(), hostname, enabled));
   }
 
+  const state = gardenState(sites ?? []);
+
   return (
-    <Stack as="main" gap="$4" p="$5">
-      <Text variant="title-2" as="h1">
-        Garden
-      </Text>
-      <AddSiteForm onAdd={handleAdd} />
+    <Stack as="main" style={{ maxHeight: '37.5rem' }}>
+      <Stack direction="horizontal" align="center" gap="$3" p-x="$5" p-t="$5" p-b="$1">
+        <Logo size={40} />
+        <Text variant="title-2" as="h1">
+          Garden
+        </Text>
+      </Stack>
+      {/* Hidden until storage has been read, so the empty card doesn't flash. */}
       {sites !== null && (
-        <BlockedSiteList
-          sites={sites}
-          onRemove={(hostname) => {
-            handleRemove(hostname).catch((error: unknown) => {
-              console.error('Garden: could not remove the site', error);
-            });
-          }}
-        />
+        <Stack gap="$5" p-x="$5" p-t="$4" p-b="$5" style={{ flex: '1 1 auto', minHeight: 0 }}>
+          <RestingCard title={state.title}>{state.line}</RestingCard>
+          <AddSiteForm onAdd={handleAdd} />
+          {sites.length > 0 && (
+            <Stack as="section" gap="$1" style={{ flex: '1 1 auto', minHeight: 0 }}>
+              <Text variant="title-3" as="h2">
+                Manage your sites
+              </Text>
+              <BlockedSiteList
+                sites={sites}
+                onToggle={(hostname, enabled) => {
+                  handleToggle(hostname, enabled).catch((error: unknown) => {
+                    console.error('Garden: could not update the site', error);
+                  });
+                }}
+              />
+            </Stack>
+          )}
+        </Stack>
       )}
     </Stack>
   );

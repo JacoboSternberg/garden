@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/Button';
 import { LineInput } from '@/components/LineInput';
 import { Stack } from '@/components/Stack';
+import './AddSiteForm.css';
 
 interface AddSiteFormProps {
   /** Adds the site; resolves to an error message to show, or null on success. */
@@ -34,7 +35,7 @@ export function AddSiteForm({ onAdd }: AddSiteFormProps) {
           spellCheck={false}
           placeholder="example.com"
           value={value}
-          style={{ flex: '1 1 auto', minWidth: 0 }}
+          className="add-site-form__field"
           onChange={(event) => {
             setValue(event.target.value);
             setError(null);

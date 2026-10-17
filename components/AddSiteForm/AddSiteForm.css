@@ -1,0 +1,6 @@
+/* The field takes the row's space beside the Add button. LineInput's own
+   `className` lands on its wrapper, which is the flex item. */
+.add-site-form__field {
+  flex: 1 1 auto;
+  min-width: 0;
+}

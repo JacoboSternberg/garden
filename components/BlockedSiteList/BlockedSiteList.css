@@ -1,0 +1,12 @@
+/* The garden's sites: a plain list that scrolls in the space its parent gives
+   it, with a --border-subtle line between rows. */
+.blocked-site-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.blocked-site-list > li + li {
+  border-top: 1px solid var(--border-subtle);
+}

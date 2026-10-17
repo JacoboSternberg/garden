@@ -29,35 +29,31 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Follows the Theme toolbar: by day the turning-leaf gradient and the sage
- * logo, at night the lantern halo and the slate night one. The test runs by
- * day, in a light browser.
+ * Follows the Theme toolbar: by day the turning-leaf gradient, at night the
+ * surface with a lantern halo in its corner and a lichen edge.
  */
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Your garden is resting')).toBeVisible();
-    // Exactly one logo shows, never both.
-    const shown = canvas
-      .getAllByRole('presentation', { hidden: true })
-      .filter((image) => getComputedStyle(image).display !== 'none');
-    await expect(shown).toHaveLength(1);
-    await expect(shown[0]).toHaveAttribute('src', expect.stringContaining('garden-logo-light'));
   },
 };
 
-/** Pinned to night: the surface with a lantern halo in its corner, a lichen edge and the slate night logo. */
+/** Pinned to night. */
 export const Dark: Story = {
   globals: { theme: 'dark' },
-  play: async ({ canvas }) => {
-    const shown = canvas
-      .getAllByRole('presentation', { hidden: true })
-      .filter((image) => getComputedStyle(image).display !== 'none');
-    await expect(shown).toHaveLength(1);
-    await expect(shown[0]).toHaveAttribute('src', expect.stringContaining('garden-logo-dark'));
-  },
 };
 
-/** Long copy wraps beside the logo instead of pushing the card wider. */
+/** The garden before any site is set aside. */
+export const Empty: Story = {
+  args: { title: 'Plant your garden', children: 'Add some sites to get started.' },
+};
+
+/** Every site is switched off. */
+export const Awake: Story = {
+  args: { title: 'Your garden is awake', children: 'Every site is open for now.' },
+};
+
+/** Long copy wraps instead of pushing the card wider. */
 export const LongContent: Story = {
   args: {
     title: 'Your garden is resting while the afternoon passes quietly by',

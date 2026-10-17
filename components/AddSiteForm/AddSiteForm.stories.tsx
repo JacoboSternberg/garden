@@ -10,7 +10,25 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Empty: Story = {};
+/** The field fills the row, so the Add button ends at the form's right edge. */
+export const Empty: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: '23.75rem' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText('Set aside a site');
+    const button = canvas.getByRole('button', { name: 'Add' });
+    const form = input.closest('form');
+    await expect(form).not.toBeNull();
+    const freeSpace =
+      (form?.getBoundingClientRect().right ?? 0) - button.getBoundingClientRect().right;
+    await expect(freeSpace).toBeCloseTo(0, 0);
+  },
+};
 
 /** Adding a site clears the field. */
 export const Added: Story = {
