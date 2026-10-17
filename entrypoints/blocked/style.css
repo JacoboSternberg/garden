@@ -9,6 +9,8 @@ body {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: var(--bg-canvas);
+  /* --glow-halo is the resting card's fill: a linear leaf gradient by day,
+     a lantern halo over the canvas at night. */
+  background: var(--glow-halo), var(--bg-canvas);
   color: var(--text-primary);
 }
