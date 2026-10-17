@@ -50,6 +50,9 @@ jobs:
       - run: pnpm compile
       - run: pnpm lint
       - run: pnpm format:check
+      # Unit tests for lib/ run in Node, need no browser and take about a second,
+      # so they run on every PR.
+      - run: pnpm test:unit
       - run: pnpm build
       - run: pnpm build:firefox
       - run: pnpm build-storybook
