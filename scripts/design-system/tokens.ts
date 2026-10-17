@@ -33,6 +33,30 @@ function colorValue(value: string): string | undefined {
   return alias ? `{${alias[1] ?? ''}}` : undefined;
 }
 
+/**
+ * A box-shadow with literal colors, as the page reads shadows: no `var()` or
+ * `color-mix()`. `color-mix(in srgb, var(--x) N%, transparent)` becomes x's
+ * hex at N% opacity, which is the same color. Throws on anything else, so a
+ * shadow is never published half-resolved.
+ */
+function shadowValue(name: string, value: string, hexes: Map<string, string>): string {
+  const literal = value.replace(
+    /color-mix\(in srgb, var\(--([\w-]+)\) ([\d.]+)%, transparent\)/g,
+    (_, base: string, percent: string) => {
+      const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(hexes.get(base) ?? '');
+      if (!hex) throw new Error(`--${name}: --${base} isn't a #rrggbb color in colors.css`);
+      const [r, g, b] = hex.slice(1).map((pair) => parseInt(pair, 16));
+      return `rgba(${String(r)}, ${String(g)}, ${String(b)}, ${String(Number(percent) / 100)})`;
+    },
+  );
+  if (/var\(|color-mix\(/.test(literal)) {
+    throw new Error(
+      `--${name}: only color-mix(in srgb, var(--color) N%, transparent) can be resolved, in ${value}`,
+    );
+  }
+  return literal;
+}
+
 const families: Record<string, string> = {
   lichen: 'Lichen, the neutral stone scale',
   sage: 'Sage, the muted green fills',
@@ -70,26 +94,37 @@ export function buildTokens(root: string, outDir: string, meta: object): TokensR
     '@media (prefers-color-scheme: dark)',
   );
   const dark = new Map(declarations(darkCss).map((d) => [d.name, d]));
+  const baseColors = declarations(read('assets/colors.css'));
+  const hexes = new Map(baseColors.map((d) => [d.name, d.value.toLowerCase()]));
   const colorTokens: TokenEntry[] = [];
+  const shadowTokens: TokenEntry[] = [];
   const extras: { name: string; light: string; dark: string }[] = [];
 
   for (const light of declarations(lightCss)) {
     const night = dark.get(light.name);
+    const darkNote = night?.comment ? ` Dark mode: ${night.comment}.` : '';
+    const usage = `${light.comment ?? ''}.${darkNote}`.replace(/^\./, '');
+    // Shadows get their own section on the page, with their colors resolved.
+    if (light.name.startsWith('shadow-')) {
+      shadowTokens.push({
+        name: light.name,
+        value: {
+          light: shadowValue(light.name, light.value, hexes),
+          dark: shadowValue(light.name, night?.value ?? light.value, hexes),
+        },
+        usage,
+      });
+      continue;
+    }
     const lightValue = colorValue(light.value);
     const darkValue = night ? colorValue(night.value) : lightValue;
     if (lightValue === undefined || darkValue === undefined) {
       extras.push({ name: light.name, light: light.value, dark: night?.value ?? light.value });
       continue;
     }
-    const darkNote = night?.comment ? ` Dark mode: ${night.comment}.` : '';
-    colorTokens.push({
-      name: light.name,
-      value: { light: lightValue, dark: darkValue },
-      usage: `${light.comment ?? ''}.${darkNote}`.replace(/^\./, ''),
-    });
+    colorTokens.push({ name: light.name, value: { light: lightValue, dark: darkValue }, usage });
   }
 
-  const baseColors = declarations(read('assets/colors.css'));
   for (const base of baseColors) {
     const value = colorValue(base.value);
     if (value !== undefined) colorTokens.push({ name: base.name, value, usage: baseUsage(base) });
@@ -171,6 +206,7 @@ export function buildTokens(root: string, outDir: string, meta: object): TokensR
       })),
     },
     spacing: { tokens: spacing },
+    ...(shadowTokens.length > 0 && { shadow: { tokens: shadowTokens } }),
   };
 
   // The page compiles tokens.json to `:root, [data-theme="light"]` and
