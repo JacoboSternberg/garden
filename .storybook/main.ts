@@ -7,7 +7,8 @@ const root = decodeURIComponent(new URL('..', import.meta.url).pathname);
 
 // The building blocks the other components are made from: their folders in
 // components/ are listed in Storybook under Primitives/, the rest under Components/.
-const primitives = ['Box', 'Icon', 'Stack', 'Text'];
+// The Design System build (scripts/design-system/) groups its cards the same way.
+export const primitives = ['Box', 'Icon', 'Stack', 'Text'];
 
 // Every folder except the primitives. A plain !(Box|…|Text) would also drop
 // folders that only start with one, such as TextArea (picomatch's negation

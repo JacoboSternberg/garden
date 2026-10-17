@@ -3,10 +3,13 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "strict": true,
-    "noUncheckedIndexedAccess": true
+    "noUncheckedIndexedAccess": true,
+    // Only types the code imports. @types/node is installed for the scripts in
+    // scripts/, which have their own tsconfig; the extension must not see it.
+    "types": []
   },
   // Replaces the generated include so .storybook/ is type-checked too: `**/*`
   // skips dot-folders.
   "include": ["**/*", ".storybook/**/*", ".wxt/wxt.d.ts"],
-  "exclude": ["node_modules", ".output", "storybook-static"]
+  "exclude": ["node_modules", ".output", "storybook-static", "scripts", ".design-system"]
 }
