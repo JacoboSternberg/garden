@@ -5,8 +5,13 @@
 
 body {
   margin: 0;
-  /* The popup's width; its height follows the content, up to the browser's limit. */
-  width: 380px;
   background: var(--bg-canvas);
   color: var(--text-primary);
+}
+
+/* The popup's width; its height follows the content, up to the browser's
+   limit. It sits on #root, not body, because Storybook loads this file too
+   and must keep its full width. */
+#root {
+  width: 380px;
 }
