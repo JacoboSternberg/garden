@@ -7,6 +7,8 @@ export interface BlockedSite {
   hostname: string;
   /** When the site was added, in epoch milliseconds. */
   addedAt: number;
+  /** Whether the site is resting (blocked). Switching it off keeps it on the list, open for now. */
+  enabled: boolean;
 }
 
 /**
@@ -28,12 +30,15 @@ export function normalizeHostname(input: string): string | null {
   }
 }
 
-/** True when the URL's host is a blocked site or one of its subdomains. */
+/** True when the URL's host is a resting site or one of its subdomains. */
 export function isBlocked(url: string, sites: readonly BlockedSite[]): boolean {
   const hostname = normalizeHostname(url);
   if (hostname === null) return false;
 
-  return sites.some((site) => hostname === site.hostname || hostname.endsWith(`.${site.hostname}`));
+  return sites.some(
+    (site) =>
+      site.enabled && (hostname === site.hostname || hostname.endsWith(`.${site.hostname}`)),
+  );
 }
 
 export type AddSiteResult =
@@ -58,13 +63,22 @@ export function addSite(
     return { ok: false, reason: 'duplicate', hostname };
   }
 
-  const site: BlockedSite = { hostname, addedAt: now };
+  const site: BlockedSite = { hostname, addedAt: now, enabled: true };
   return { ok: true, site, sites: [...sites, site] };
 }
 
 /** Returns a new list without the given hostname. */
 export function removeSite(sites: readonly BlockedSite[], hostname: string): BlockedSite[] {
   return sites.filter((site) => site.hostname !== hostname);
+}
+
+/** Returns a new list with the given site resting (`true`) or open (`false`). */
+export function setSiteEnabled(
+  sites: readonly BlockedSite[],
+  hostname: string,
+  enabled: boolean,
+): BlockedSite[] {
+  return sites.map((site) => (site.hostname === hostname ? { ...site, enabled } : site));
 }
 
 /** Extension page that blocked sites redirect to; see entrypoints/blocked/. */
@@ -80,22 +94,25 @@ const REDIRECT = 'redirect' as Browser.declarativeNetRequest.RuleActionType;
 /* eslint-enable @typescript-eslint/no-unsafe-enum-assignment */
 
 /**
- * One declarativeNetRequest rule per blocked site. Each rule redirects top-level
- * navigations to the site (and its subdomains, which `requestDomains` covers)
- * to the blocked page, before the request is sent.
+ * One declarativeNetRequest rule per resting site; a site switched off gets
+ * none. Each rule redirects top-level navigations to the site (and its
+ * subdomains, which `requestDomains` covers) to the blocked page, before the
+ * request is sent.
  */
 export function toRedirectRules(sites: readonly BlockedSite[]): RedirectRule[] {
-  return sites.map((site, index) => ({
-    id: index + 1,
-    condition: {
-      requestDomains: [site.hostname],
-      resourceTypes: [MAIN_FRAME],
-    },
-    action: {
-      type: REDIRECT,
-      redirect: {
-        extensionPath: `${BLOCKED_PAGE_PATH}?site=${encodeURIComponent(site.hostname)}`,
+  return sites
+    .filter((site) => site.enabled)
+    .map((site, index) => ({
+      id: index + 1,
+      condition: {
+        requestDomains: [site.hostname],
+        resourceTypes: [MAIN_FRAME],
       },
-    },
-  }));
+      action: {
+        type: REDIRECT,
+        redirect: {
+          extensionPath: `${BLOCKED_PAGE_PATH}?site=${encodeURIComponent(site.hostname)}`,
+        },
+      },
+    }));
 }

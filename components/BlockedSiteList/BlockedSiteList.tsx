@@ -1,45 +1,33 @@
-import { Box } from '@/components/Box';
-import { Button } from '@/components/Button';
 import { Stack } from '@/components/Stack';
-import { Text } from '@/components/Text';
+import { SwitchRow } from '@/components/SwitchRow';
 import type { BlockedSite } from '@/lib/blocklist';
+import './BlockedSiteList.css';
 
 interface BlockedSiteListProps {
   sites: readonly BlockedSite[];
-  onRemove: (hostname: string) => void;
+  /** Called with the site and whether it should now be resting. */
+  onToggle: (hostname: string, enabled: boolean) => void;
 }
 
-export function BlockedSiteList({ sites, onRemove }: BlockedSiteListProps) {
-  if (sites.length === 0) {
-    return (
-      <Text variant="body" className="empty">
-        No sites set aside yet.
-      </Text>
-    );
-  }
-
+/**
+ * The sites in the garden, one row each with a switch: on is resting, off is
+ * open for now. Rows are divided by a --border-subtle line. The list scrolls
+ * inside the space it is given.
+ */
+export function BlockedSiteList({ sites, onToggle }: BlockedSiteListProps) {
   return (
-    <Stack as="ul" gap="$1" p="$0" m="$0" style={{ listStyle: 'none' }}>
+    <Stack as="ul" p="$0" m="$0" className="blocked-site-list">
       {sites.map((site) => (
-        <Box
-          as="li"
-          key={site.hostname}
-          align="center"
-          justify="space-between"
-          style={{ gap: '0.75rem' }}
-        >
-          <Text variant="body">{site.hostname}</Text>
-          <Button
-            variant="quiet"
-            size="compact"
-            aria-label={`Remove ${site.hostname}`}
-            onClick={() => {
-              onRemove(site.hostname);
+        <li key={site.hostname}>
+          <SwitchRow
+            label={site.hostname}
+            description={site.enabled ? 'Resting' : 'Open'}
+            checked={site.enabled}
+            onCheckedChange={(enabled) => {
+              onToggle(site.hostname, enabled);
             }}
-          >
-            Remove
-          </Button>
-        </Box>
+          />
+        </li>
       ))}
     </Stack>
   );
