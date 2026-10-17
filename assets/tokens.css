@@ -62,6 +62,11 @@
   /* Glow */
   --glow: var(--bark-100); /* Warm wash by day, lantern highlights at night. Decorative */
   --glow-halo: linear-gradient(225deg, var(--bark-100) 0%, var(--sage-200) 65%); /* Resting card: a turning leaf by day, a lantern halo at night. Decorative */
+  --glow-halo-edge: transparent; /* Resting card edge: none by day, a lichen line at night. Decorative */
+
+  /* Logo */
+  --logo-sage-display: inline-block; /* Shows Garden's sage logo in light mode, the slate night one in dark. Never both */
+  --logo-slate-display: none; /* Slate night logo: hidden in light mode */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -112,5 +117,10 @@
     /* Glow */
     --glow: var(--lantern-400);
     --glow-halo: radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--lantern-400) 14%, transparent) 0%, transparent 60%);
+    --glow-halo-edge: var(--ceramic-600);
+
+    /* Logo */
+    --logo-sage-display: none;
+    --logo-slate-display: inline-block;
   }
 }

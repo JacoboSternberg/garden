@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent } from 'storybook/test';
 import { Button } from '@/components/Button';
+import { Logo } from '@/components/Logo';
 import { Stack } from '@/components/Stack';
 import { Text } from '@/components/Text';
 import { Banner } from './Banner';
@@ -185,6 +186,18 @@ export const CalmBlock: Story = {
         </Button>
       }
     >
+      Two sites will rest on weekdays from 9 to 5.
+    </Banner>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveTextContent('Your garden is planted');
+  },
+};
+
+/** The painted logo can stand in for the calm block's check, at 40px. */
+export const CalmBlockWithLogo: Story = {
+  render: () => (
+    <Banner tone="calm" layout="block" title="Your garden is planted" icon={<Logo size={40} />}>
       Two sites will rest on weekdays from 9 to 5.
     </Banner>
   ),
