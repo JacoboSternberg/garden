@@ -18,7 +18,9 @@ export type ButtonSize = (typeof buttonSizes)[number];
 export type ButtonElement = 'button' | 'a';
 
 export type ButtonProps<E extends ButtonElement = 'button'> = MarginProps & {
+  /** The button's style, e.g. `primary` for the view's main action. */
   variant: ButtonVariant;
+  /** Height and padding. Defaults to `default`. */
   size?: ButtonSize;
   /** A stroke icon that leads the label. Without a label the button is square and needs an `aria-label`. */
   icon?: ReactNode;

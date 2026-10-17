@@ -32,23 +32,37 @@ export interface SpacingProps extends PaddingProps, MarginProps {}
 
 /** The padding half of SpacingProps. */
 export interface PaddingProps {
+  /** Padding on every side. */
   p?: Space;
+  /** Padding left and right. */
   'p-x'?: Space;
+  /** Padding top and bottom. */
   'p-y'?: Space;
+  /** Left padding. */
   'p-l'?: Space;
+  /** Right padding. */
   'p-r'?: Space;
+  /** Top padding. */
   'p-t'?: Space;
+  /** Bottom padding. */
   'p-b'?: Space;
 }
 
 /** The margin half of SpacingProps, for components with fixed padding, such as Button. */
 export interface MarginProps {
+  /** Margin on every side. */
   m?: MarginSpace;
+  /** Margin left and right. */
   'm-x'?: MarginSpace;
+  /** Margin top and bottom. */
   'm-y'?: MarginSpace;
+  /** Left margin. */
   'm-l'?: MarginSpace;
+  /** Right margin. */
   'm-r'?: MarginSpace;
+  /** Top margin. */
   'm-t'?: MarginSpace;
+  /** Bottom margin. */
   'm-b'?: MarginSpace;
 }
 

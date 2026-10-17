@@ -56,6 +56,7 @@ const defaultElements = {
 } as const satisfies Record<TextVariant, TextElement>;
 
 export type TextProps<E extends TextElement = 'span'> = {
+  /** The type style, from Garden's type scale. */
   variant: TextVariant;
   /**
    * The element to render, when the variant's default doesn't fit the page's

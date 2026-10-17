@@ -3,10 +3,19 @@ import './Switch.css';
 
 /** A switch has no visible text of its own, so it is named by one of these. */
 export type SwitchName =
-  | { 'aria-label': string; 'aria-labelledby'?: never }
-  | { 'aria-labelledby': string; 'aria-label'?: never };
+  | {
+      /** The switch's name, when no visible label names it. */
+      'aria-label': string;
+      'aria-labelledby'?: never;
+    }
+  | {
+      /** The id of the visible label that names the switch. */
+      'aria-labelledby': string;
+      'aria-label'?: never;
+    };
 
 export type SwitchProps = SwitchName & {
+  /** Whether the switch is on. */
   checked: boolean;
   /** Called with the new value the moment the switch is flipped; there is no Save. */
   onCheckedChange: (checked: boolean) => void;

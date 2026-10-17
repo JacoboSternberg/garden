@@ -4,6 +4,7 @@ import type { BlockedSite } from '@/lib/blocklist';
 import './BlockedSiteList.css';
 
 interface BlockedSiteListProps {
+  /** The block list, one row per site, in the order given. */
   sites: readonly BlockedSite[];
   /** Called with the site and whether it should now be resting. */
   onToggle: (hostname: string, enabled: boolean) => void;
