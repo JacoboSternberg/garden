@@ -1,7 +1,7 @@
 // pnpm design:build [--since <garden-sync.json>]
 //
 // Builds the files of Garden's Design System artifact from the code, into
-// .design-system/project/ (gitignored): tokens.json from the stylesheets, the
+// .design-system/project/ (gitignored): tokens.json and tokens.css from the stylesheets, the
 // fonts and logos, a bundle of the components with a live preview of each
 // one's stories, and their props as guidelines. Publishing is a separate step
 // (Claude's Artifact tool).
@@ -86,8 +86,9 @@ const meta = {
   },
   components: Object.fromEntries(components.map((c) => [c, `components/${c}/${c}.tsx`])),
 };
-const { tokens, extrasCss, skipped } = buildTokens(root, projectDir, meta);
+const { tokens, css: tokensCss, extrasCss, skipped } = buildTokens(root, projectDir, meta);
 write('tokens.json', `${JSON.stringify(tokens, null, 2)}\n`);
+write('tokens.css', tokensCss);
 
 for (const logo of ['garden-logo-light.svg', 'garden-logo-dark.svg']) {
   copy(`assets/logo/${logo}`, `assets/Logos/${logo}`);
@@ -137,19 +138,33 @@ for (const name of components) {
 }
 write('components/index.d.ts', declarations.join('\n'));
 
-// The brand book and the cover are written by hand, next to this script.
+// The brand book and the cover are written by hand, next to this script; how
+// to load the system and what wasn't synced are generated.
+const consuming = [
+  '',
+  '## Consuming this system',
+  '',
+  '- Namespace: `garden`. Install the system in a folder of that name, e.g. `ds/garden/`.',
+  '- The components are on `window.Garden` (`Garden.Button`, `Garden.Text`…), from `components/bundle.js`.',
+  '- Load, in this order: `tokens.css`, then `components/bundle.css`, then `components/bundle.js`.',
+  "- `tokens.css` declares every color, spacing and font variable for both themes, and an `@font-face` for each font in `fonts/`, by its path next to it. Copy `fonts/` with it, and don't add `@font-face` rules of your own.",
+  '- React and ReactDOM come from the host page, as `window.React` and `window.ReactDOM`. `components/lib/` holds the React 19 the previews here use; skip it where the host provides React.',
+  `- No component needs a provider or anything wrapped around it: ${components.map((name) => `\`${name}\``).join(', ')} work on their own.`,
+  '- The theme follows `data-theme="light"` or `data-theme="dark"` on a parent element (light without one). Set it on the ground behind the components, and paint that ground with `bg-canvas` or `bg-surface`.',
+];
 const notSynced = [
   '',
   '## Not synced',
   '',
-  `- ${skipped.map((name) => `\`${name}\``).join(', ')}: gradients, \`transparent\` and display values, which tokens.json can't hold. They live in \`components/bundle.css\` for both themes; change them in \`assets/tokens.css\`.`,
+  `- ${skipped.map((name) => `\`${name}\``).join(', ')}: gradients, \`transparent\` and display values, which tokens.json can't hold. They are in \`tokens.css\` and \`components/bundle.css\` for both themes; change them in \`assets/tokens.css\`.`,
   '- Fonts: the latin subset of each variable font. The extension bundles every subset.',
   `- Components: ${[...excluded].join(' and ')}, the layout helpers, have no card of their own; the other components use them.`,
   '',
-].join('\n');
+];
 write(
   'README.md',
-  readFileSync(join(root, 'scripts/design-system/brand-book.md'), 'utf8') + notSynced,
+  readFileSync(join(root, 'scripts/design-system/brand-book.md'), 'utf8') +
+    [...consuming, ...notSynced].join('\n'),
 );
 copy('scripts/design-system/cover.html', 'components/Cover/preview.html');
 

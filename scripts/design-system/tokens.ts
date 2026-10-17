@@ -54,6 +54,8 @@ function baseUsage({ name, comment }: Declaration): string {
 
 export type TokensResult = {
   tokens: object;
+  /** tokens.css: every variable for both themes, and an `@font-face` per font file. */
+  css: string;
   /** Semantic tokens tokens.json can't hold (gradients, `transparent`, display values), as CSS. */
   extrasCss: string;
   /** What didn't make it into tokens.json, for the README's note. */
@@ -87,13 +89,15 @@ export function buildTokens(root: string, outDir: string, meta: object): TokensR
     });
   }
 
-  for (const base of declarations(read('assets/colors.css'))) {
+  const baseColors = declarations(read('assets/colors.css'));
+  for (const base of baseColors) {
     const value = colorValue(base.value);
     if (value !== undefined) colorTokens.push({ name: base.name, value, usage: baseUsage(base) });
   }
 
   // Spacing, with the px value from each line's comment.
-  const spacing = declarations(read('assets/spacing.css')).map((d) => ({
+  const spacingCss = declarations(read('assets/spacing.css'));
+  const spacing = spacingCss.map((d) => ({
     name: d.name,
     value: d.value,
     usage: `${d.comment ?? d.value} at the default font size. Through Box and Stack as $${d.name.replace('space-', '')}.`,
@@ -101,8 +105,9 @@ export function buildTokens(root: string, outDir: string, meta: object): TokensR
 
   // Type: the font stacks, the latin file of each variable font, and the scale in Text.css.
   const fontsCss = read('assets/fonts.css');
+  const fontStacks = declarations(fontsCss);
   const familyStacks = Object.fromEntries(
-    declarations(fontsCss).map((d) => [d.name.replace('font-', ''), d.value]),
+    fontStacks.map((d) => [d.name.replace('font-', ''), d.value]),
   );
   const fonts = [
     ...fontsCss.matchAll(/@import '(@fontsource-variable\/([\w-]+))\/wght\.css';/g),
@@ -178,8 +183,36 @@ export function buildTokens(root: string, outDir: string, meta: object): TokensR
     block('[data-theme="dark"]', 'dark'),
   ].join('\n');
 
+  // tokens.css, for designs and pages that use the system: the stylesheets'
+  // own values, extras included, under the theme selectors the page uses, and
+  // the fonts by their path next to it, so a copy of the folder keeps working.
+  const rule = (selector: string, lines: string[]) =>
+    `${selector} {\n${lines.map((line) => `  ${line}`).join('\n')}\n}`;
+  const variables = (list: Declaration[]) => list.map((d) => `--${d.name}: ${d.value};`);
+  const css = [
+    '/* Garden tokens, built from assets/*.css by pnpm design:build. Change those, not this file.',
+    '   Load it before components/bundle.css, and set data-theme="light" or "dark" on a parent. */',
+    ...fonts.map((font) =>
+      rule('@font-face', [
+        `font-family: '${font.family}';`,
+        `src: url('${font.file}') format('woff2');`,
+        `font-weight: ${font.weight};`,
+        `font-style: ${font.style};`,
+        'font-display: swap;',
+      ]),
+    ),
+    rule(':root', variables([...baseColors, ...spacingCss, ...fontStacks])),
+    rule(':root,\n[data-theme="light"]', [
+      'color-scheme: light;',
+      ...variables(declarations(lightCss)),
+    ]),
+    rule('[data-theme="dark"]', ['color-scheme: dark;', ...variables(declarations(darkCss))]),
+    '',
+  ].join('\n');
+
   return {
     tokens,
+    css,
     extrasCss,
     skipped: extras.map((e) => `--${e.name}`),
   };
