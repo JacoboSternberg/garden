@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { startTransition, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
+import { Button } from '@/components/Button';
+import { Stack } from '@/components/Stack';
+import { addSite } from '@/lib/blocklist';
 import { BlockedSiteList } from './BlockedSiteList';
 
 const addedAt = Date.UTC(2026, 9, 12);
@@ -92,6 +95,84 @@ export const Interactive: Story = {
       'false',
     );
     await expect(canvas.getAllByText('Open')).toHaveLength(2);
+  },
+};
+
+function Growing() {
+  const [sites, setSites] = useState(meta.args.sites);
+  return (
+    <Stack gap="$4">
+      <Button
+        variant="secondary"
+        onClick={() => {
+          const result = addSite(sites, 'garden.site');
+          // As the popup does: a change in a transition animates the new row in.
+          if (result.ok) {
+            startTransition(() => {
+              setSites(result.sites);
+            });
+          }
+        }}
+      >
+        Add garden.site
+      </Button>
+      <BlockedSiteList sites={sites} onToggle={fn()} />
+    </Stack>
+  );
+}
+
+/**
+ * Runs `act` and returns the view-transition animations it starts, once they
+ * are ready: the browser has none until the new state is captured.
+ */
+async function viewTransitionAnimations(act: () => Promise<void>): Promise<CSSAnimation[]> {
+  const start = document.startViewTransition.bind(document);
+  let transition: ViewTransition | undefined;
+  document.startViewTransition = (update) => {
+    transition = start(update);
+    return transition;
+  };
+  try {
+    await act();
+    await waitFor(() => expect(transition).toBeDefined());
+    await transition?.ready;
+  } finally {
+    document.startViewTransition = start;
+  }
+  return document
+    .getAnimations()
+    .filter(
+      (animation): animation is CSSAnimation =>
+        animation instanceof CSSAnimation &&
+        animation.effect instanceof KeyframeEffect &&
+        (animation.effect.pseudoElement?.startsWith('::view-transition') ?? false),
+    );
+}
+
+/**
+ * A site added in a transition joins at the top: it fades and rises in while
+ * the rows below glide down. With reduced motion it appears at once.
+ * `pnpm test:stories` runs this with and without reduced motion (the `motion` tag).
+ */
+export const AddSite: Story = {
+  tags: ['motion'],
+  render: () => <Growing />,
+  play: async ({ canvas, userEvent }) => {
+    const animations = await viewTransitionAnimations(() =>
+      userEvent.click(canvas.getByRole('button', { name: 'Add garden.site' })),
+    );
+
+    const rows = canvas.getAllByRole('switch');
+    await expect(rows[0]).toHaveAccessibleName('garden.site');
+    await expect(rows).toHaveLength(4);
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      await expect(animations).toHaveLength(0);
+    } else {
+      await expect(animations.map((animation) => animation.animationName)).toContain(
+        'blocked-site-row-enter',
+      );
+    }
   },
 };
 

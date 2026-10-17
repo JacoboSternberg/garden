@@ -46,7 +46,8 @@ export type AddSiteResult =
   | { ok: false; reason: 'invalid' | 'duplicate'; hostname: string | null };
 
 /**
- * Returns a new list with the site from `input` appended.
+ * Returns a new list with the site from `input` first, so the newest site is
+ * the one in view at the top of the popup's list.
  * Rejects input that isn't a hostname with a dot (catches "youtube" typos)
  * and hostnames already on the list.
  */
@@ -64,7 +65,7 @@ export function addSite(
   }
 
   const site: BlockedSite = { hostname, addedAt: now, enabled: true };
-  return { ok: true, site, sites: [...sites, site] };
+  return { ok: true, site, sites: [site, ...sites] };
 }
 
 /** Returns a new list without the given hostname. */

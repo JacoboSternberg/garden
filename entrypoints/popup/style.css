@@ -9,9 +9,19 @@ body {
   color: var(--text-primary);
 }
 
-/* The popup's width; its height follows the content, up to the browser's
-   limit. It sits on #root, not body, because Storybook loads this file too
-   and must keep its full width. */
+/* The popup's width; its fixed height is set on <main> in App.tsx. It sits on
+   #root, not body, because Storybook loads this file too and must keep its
+   full width. */
 #root {
   width: 380px;
+}
+
+/* A view transition (e.g. a site joining the list) cross-fades the rest of
+   the popup; with reduced motion it changes at once. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }

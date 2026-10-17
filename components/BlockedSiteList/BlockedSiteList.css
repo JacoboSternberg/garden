@@ -10,3 +10,33 @@
 .blocked-site-list > li + li {
   border-top: 1px solid var(--border-subtle);
 }
+
+/* View transitions, for changes made inside startTransition: rows that move
+   glide to their new place, and a new row fades and rises in. Only with
+   motion; under reduced motion the browser's default for these rows is
+   stilled too, so they take their new places at once. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(.blocked-site-row) {
+    animation-duration: 240ms;
+    animation-timing-function: ease-out;
+  }
+
+  ::view-transition-new(.blocked-site-row--enter):only-child {
+    animation: blocked-site-row-enter 240ms ease-out both;
+  }
+}
+
+@keyframes blocked-site-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.blocked-site-row),
+  ::view-transition-old(.blocked-site-row),
+  ::view-transition-new(.blocked-site-row) {
+    animation: none;
+  }
+}
