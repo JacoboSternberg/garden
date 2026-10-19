@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
 import { Button } from '@/components/Button';
 import { Stack } from '@/components/Stack';
-import { addSite } from '@/lib/blocklist';
+import { addSite, removeSite, restoreSite } from '@/lib/blocklist';
+import type { BlockedSite } from '@/lib/blocklist';
 import { BlockedSiteList } from './BlockedSiteList';
 
 const addedAt = Date.UTC(2026, 9, 12);
@@ -17,6 +18,8 @@ const meta = {
       { hostname: 'video.site', addedAt, enabled: false },
     ],
     onToggle: fn(),
+    onRemove: fn(),
+    onUndo: fn(),
   },
   parameters: { canvas: { maxWidth: '23.75rem' } },
 } satisfies Meta<typeof BlockedSiteList>;
@@ -73,13 +76,33 @@ export const Scrolls: Story = {
 
 function Controlled() {
   const [sites, setSites] = useState(meta.args.sites);
+  // As the popup does: the site just removed and where it stood, until the next change.
+  const [removed, setRemoved] = useState<{ site: BlockedSite; index: number } | null>(null);
   return (
     <BlockedSiteList
       sites={sites}
       onToggle={(hostname, enabled) => {
+        setRemoved(null);
         setSites((current) =>
           current.map((site) => (site.hostname === hostname ? { ...site, enabled } : site)),
         );
+      }}
+      onRemove={(hostname) => {
+        const index = sites.findIndex((site) => site.hostname === hostname);
+        const site = sites[index];
+        if (site === undefined) return;
+        startTransition(() => {
+          setSites(removeSite(sites, hostname));
+          setRemoved({ site, index });
+        });
+      }}
+      removed={removed?.site.hostname}
+      onUndo={() => {
+        if (removed === null) return;
+        startTransition(() => {
+          setSites(restoreSite(sites, removed.site, removed.index));
+          setRemoved(null);
+        });
       }}
     />
   );
@@ -116,7 +139,7 @@ function Growing() {
       >
         Add garden.site
       </Button>
-      <BlockedSiteList sites={sites} onToggle={fn()} />
+      <BlockedSiteList sites={sites} onToggle={fn()} onRemove={fn()} />
     </Stack>
   );
 }
@@ -176,5 +199,177 @@ export const AddSite: Story = {
   },
 };
 
+/** The focus ring of a button at the list's edge isn't clipped by its scrolling. */
+export const FocusRingAtEdge: Story = {
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('list');
+    const button = canvas.getByRole('button', { name: 'Options for social.site' });
+    button.focus();
+    const ring = parseFloat(getComputedStyle(button).outlineWidth);
+    const offset = parseFloat(getComputedStyle(button).outlineOffset);
+    const listBox = list.getBoundingClientRect();
+    const buttonBox = button.getBoundingClientRect();
+    await expect(listBox.right - buttonBox.right).toBeGreaterThanOrEqual(ring + offset);
+  },
+};
+
 /** Pinned to dark mode, so its test also checks dark-mode contrast. */
 export const Dark: Story = { globals: { theme: 'dark' } };
+
+/**
+ * Each row's options button opens its menu below it, right-aligned, in the
+ * top layer, with focus on the first option.
+ */
+export const MenuOpen: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Options for news.site' });
+    await expect(button).toHaveAttribute('aria-haspopup', 'menu');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(button);
+
+    const menu = canvas.getByRole('menu', { name: 'Options for news.site' });
+    await expect(menu).toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() =>
+      expect(canvas.getByRole('menuitem', { name: 'Remove site' })).toHaveFocus(),
+    );
+
+    // In the top layer, 4px under the button, their right edges lined up.
+    await expect(menu.parentElement?.matches(':popover-open')).toBe(true);
+    const buttonBox = button.getBoundingClientRect();
+    const menuBox = menu.getBoundingClientRect();
+    await expect(menuBox.top - buttonBox.bottom).toBeCloseTo(4, 0);
+    await expect(menuBox.right).toBeCloseTo(buttonBox.right, 0);
+  },
+};
+
+/**
+ * With no room below the last row, at the bottom of the window, its menu
+ * opens above the button instead, the same 4px away.
+ */
+export const MenuAtBottom: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ position: 'fixed', insetInline: 0, bottom: 0 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Options for video.site' });
+    await userEvent.click(button);
+    const menu = canvas.getByRole('menu', { name: 'Options for video.site' });
+    await waitFor(() =>
+      expect(canvas.getByRole('menuitem', { name: 'Remove site' })).toHaveFocus(),
+    );
+
+    const buttonBox = button.getBoundingClientRect();
+    const menuBox = menu.getBoundingClientRect();
+    await expect(menuBox.bottom).toBeLessThanOrEqual(window.innerHeight);
+    await expect(buttonBox.top - menuBox.bottom).toBeCloseTo(4, 0);
+    await expect(menuBox.right).toBeCloseTo(buttonBox.right, 0);
+  },
+};
+
+/** The open menu on the dark tokens. */
+export const MenuOpenDark: Story = { ...MenuOpen, globals: { theme: 'dark' } };
+
+/**
+ * From the keyboard: Enter opens the menu on its first option, and Escape
+ * closes it with focus back on the button. Tab closes it too.
+ */
+export const MenuKeyboard: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Options for social.site' });
+    const option = () => canvas.getByRole('menuitem', { name: 'Remove site' });
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(option()).toHaveFocus());
+
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.queryByRole('menu')).toBeNull();
+    await expect(button).toHaveFocus();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(option()).toHaveFocus());
+    await userEvent.tab();
+    await expect(canvas.queryByRole('menu')).toBeNull();
+  },
+};
+
+/**
+ * Only one menu is open at a time, and its button closes it again. (A click
+ * outside closes it too, but the browser only does that for real pointer
+ * input, which a story can't send.)
+ */
+export const MenuClosing: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Options for social.site' }));
+    const video = canvas.getByRole('button', { name: 'Options for video.site' });
+    await userEvent.click(video);
+    await expect(canvas.getAllByRole('menu')).toHaveLength(1);
+    await expect(canvas.getByRole('menu')).toHaveAccessibleName('Options for video.site');
+
+    await userEvent.click(video);
+    await expect(canvas.queryByRole('menu')).toBeNull();
+    await expect(video).toHaveAttribute('aria-expanded', 'false');
+  },
+};
+
+/** Choosing "Remove site" closes the menu and calls onRemove with the site. */
+export const Remove: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Options for news.site' }));
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Remove site' }));
+    await expect(args.onRemove).toHaveBeenCalledWith('news.site');
+    await expect(canvas.queryByRole('menu')).toBeNull();
+  },
+};
+
+/** After a removal: a calm banner above the list says so, and its Undo calls onUndo. */
+export const AfterRemove: Story = {
+  args: {
+    sites: meta.args.sites.filter((site) => site.hostname !== 'news.site'),
+    removed: 'news.site',
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'news.site was removed from your garden.',
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
+    await expect(args.onUndo).toHaveBeenCalledOnce();
+  },
+};
+
+/** The banner on the dark tokens. */
+export const AfterRemoveDark: Story = { ...AfterRemove, globals: { theme: 'dark' } };
+
+/**
+ * Holds the list itself: removing a site shows the banner with focus on its
+ * Undo, and Undo puts the site back where it was, as it was, with focus on
+ * its options button again.
+ */
+export const RemoveAndUndo: Story = {
+  render: () => <Controlled />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Options for video.site' }));
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Remove site' }));
+
+    await waitFor(() => expect(canvas.queryByRole('switch', { name: 'video.site' })).toBeNull());
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'video.site was removed from your garden.',
+    );
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Undo' })).toHaveFocus());
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(canvas.queryByRole('status')).toBeNull());
+    const switches = canvas.getAllByRole('switch');
+    await expect(switches).toHaveLength(3);
+    await expect(switches[2]).toHaveAccessibleName('video.site');
+    await expect(switches[2]).toHaveAttribute('aria-checked', 'false');
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Options for video.site' })).toHaveFocus(),
+    );
+  },
+};

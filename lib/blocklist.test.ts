@@ -5,6 +5,7 @@ import {
   isBlocked,
   normalizeHostname,
   removeSite,
+  restoreSite,
   setSiteEnabled,
   toRedirectRules,
 } from './blocklist';
@@ -107,6 +108,36 @@ describe('removeSite', () => {
   it('returns the same sites when the hostname is not listed', () => {
     const sites = [site('news.site')];
     const result = removeSite(sites, 'video.site');
+    expect(result).toEqual(sites);
+    expect(result).not.toBe(sites);
+  });
+});
+
+describe('restoreSite', () => {
+  it('puts the site back where it was, as it was', () => {
+    const sites = [site('news.site'), site('video.site')];
+    const removed = site('social.site', false);
+    const result = restoreSite(sites, removed, 1);
+    expect(result).toEqual([site('news.site'), removed, site('video.site')]);
+    expect(sites).toHaveLength(2);
+  });
+
+  it('undoes removeSite', () => {
+    const sites = [site('news.site'), site('social.site', false), site('video.site')];
+    const index = 1;
+    const removed = sites[index];
+    if (removed === undefined) throw new Error('No site at index');
+    expect(restoreSite(removeSite(sites, removed.hostname), removed, index)).toEqual(sites);
+  });
+
+  it('puts the site last when the list has grown shorter', () => {
+    const result = restoreSite([site('news.site')], site('video.site'), 4);
+    expect(result).toEqual([site('news.site'), site('video.site')]);
+  });
+
+  it('leaves a site that is back on the list already as it is', () => {
+    const sites = [site('news.site'), site('video.site')];
+    const result = restoreSite(sites, site('video.site', false), 0);
     expect(result).toEqual(sites);
     expect(result).not.toBe(sites);
   });

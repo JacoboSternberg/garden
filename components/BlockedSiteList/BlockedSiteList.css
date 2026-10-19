@@ -1,20 +1,51 @@
-/* The garden's sites: a plain list that scrolls in the space its parent gives
-   it, with a --border-subtle line between rows. */
+/* The garden's sites: a banner after a removal, then a plain list that
+   scrolls in the space its parent gives it, with a --border-subtle line
+   between rows. */
 .blocked-site-list {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Scrolling clips whatever leaves the list's box, so it keeps --space-1
+   either side for the focus rings (2px, 2px out) of the switches and options
+   buttons at its edge, and the negative margin keeps the rows in line with
+   the column. */
+.blocked-site-list__sites {
+  margin-inline: calc(-1 * var(--space-1));
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   list-style: none;
 }
 
-.blocked-site-list > li + li {
+.blocked-site-list__sites > li + li {
   border-top: 1px solid var(--border-subtle);
 }
 
+/* The switch row takes the width the options button leaves it. */
+.blocked-site-list__switch {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The options menu's popover: placed below its button from
+   BlockedSiteList.tsx, without the browser's own popover box, so only
+   OptionsMenu shows. */
+.blocked-site-list__menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
+
 /* View transitions, for changes made inside startTransition: rows that move
-   glide to their new place, and a new row fades and rises in. Only with
-   motion; under reduced motion the browser's default for these rows is
-   stilled too, so they take their new places at once. */
+   glide to their new place, a new row fades and rises in, and a removed row
+   and the banner fade. Only with motion; under reduced motion the browser's
+   default for these is stilled too, so they take their new places at once. */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(.blocked-site-row) {
     animation-duration: 240ms;
@@ -36,7 +67,10 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(.blocked-site-row),
   ::view-transition-old(.blocked-site-row),
-  ::view-transition-new(.blocked-site-row) {
+  ::view-transition-new(.blocked-site-row),
+  ::view-transition-group(.blocked-site-banner),
+  ::view-transition-old(.blocked-site-banner),
+  ::view-transition-new(.blocked-site-banner) {
     animation: none;
   }
 }

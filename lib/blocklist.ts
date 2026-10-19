@@ -73,6 +73,20 @@ export function removeSite(sites: readonly BlockedSite[], hostname: string): Blo
   return sites.filter((site) => site.hostname !== hostname);
 }
 
+/**
+ * Returns a new list with a removed site put back at `index` (or last, when
+ * the list has grown shorter), as it was. Undoes `removeSite`. A hostname
+ * that is back on the list already is left as it is.
+ */
+export function restoreSite(
+  sites: readonly BlockedSite[],
+  site: BlockedSite,
+  index: number,
+): BlockedSite[] {
+  if (sites.some((other) => other.hostname === site.hostname)) return [...sites];
+  return sites.toSpliced(index, 0, site);
+}
+
 /** Returns a new list with the given site resting (`true`) or open (`false`). */
 export function setSiteEnabled(
   sites: readonly BlockedSite[],
