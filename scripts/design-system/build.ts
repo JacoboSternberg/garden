@@ -79,7 +79,13 @@ const meta = {
   source: 'github',
   repo: 'JacoboSternberg/garden',
   paths: {
-    tokens: ['assets/colors.css', 'assets/tokens.css', 'assets/spacing.css', 'assets/fonts.css'],
+    tokens: [
+      'assets/colors.css',
+      'assets/tokens.css',
+      'assets/spacing.css',
+      'assets/radius.css',
+      'assets/fonts.css',
+    ],
     type: ['components/Text/Text.css'],
     fonts: ['@fontsource-variable/* (latin subset)'],
     assets: ['assets/logo/'],
@@ -147,7 +153,7 @@ const consuming = [
   '- Namespace: `garden`. Install the system in a folder of that name, e.g. `ds/garden/`.',
   '- The components are on `window.Garden` (`Garden.Button`, `Garden.Text`…), from `components/bundle.js`.',
   '- Load, in this order: `tokens.css`, then `components/bundle.css`, then `components/bundle.js`.',
-  "- `tokens.css` declares every color, spacing and font variable for both themes, and an `@font-face` for each font in `fonts/`, by its path next to it. Copy `fonts/` with it, and don't add `@font-face` rules of your own.",
+  "- `tokens.css` declares every color, spacing, radius and font variable for both themes, and an `@font-face` for each font in `fonts/`, by its path next to it. Copy `fonts/` with it, and don't add `@font-face` rules of your own.",
   '- React and ReactDOM come from the host page, as `window.React` and `window.ReactDOM`. `components/lib/` holds the React 19 the previews here use; skip it where the host provides React.',
   `- No component needs a provider or anything wrapped around it: ${components.map((name) => `\`${name}\``).join(', ')} work on their own.`,
   '- The theme follows `data-theme="light"` or `data-theme="dark"` on a parent element (light without one). Set it on the ground behind the components, and paint that ground with `bg-canvas` or `bg-surface`.',

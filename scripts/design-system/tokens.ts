@@ -138,6 +138,18 @@ export function buildTokens(root: string, outDir: string, meta: object): TokensR
     usage: `${d.comment ?? d.value} at the default font size. Through Box and Stack as $${d.name.replace('space-', '')}.`,
   }));
 
+  // Radii, with the px value and their uses from each line's comment ("6px: link buttons").
+  const radiusCss = declarations(read('assets/radius.css'));
+  const radius = radiusCss.map((d) => {
+    const [, px, uses = d.comment ?? ''] = /^(\d+px): (.*)$/.exec(d.comment ?? '') ?? [];
+    const size = px ? `${px} at the default font size. ` : '';
+    return {
+      name: d.name,
+      value: d.value,
+      usage: `${size}${uses[0]?.toUpperCase() ?? ''}${uses.slice(1)}.`,
+    };
+  });
+
   // Type: the font stacks, the latin file of each variable font, and the scale in Text.css.
   const fontsCss = read('assets/fonts.css');
   const fontStacks = declarations(fontsCss);
@@ -206,6 +218,7 @@ export function buildTokens(root: string, outDir: string, meta: object): TokensR
       })),
     },
     spacing: { tokens: spacing },
+    radius: { tokens: radius },
     ...(shadowTokens.length > 0 && { shadow: { tokens: shadowTokens } }),
   };
 
@@ -237,7 +250,7 @@ export function buildTokens(root: string, outDir: string, meta: object): TokensR
         'font-display: swap;',
       ]),
     ),
-    rule(':root', variables([...baseColors, ...spacingCss, ...fontStacks])),
+    rule(':root', variables([...baseColors, ...spacingCss, ...radiusCss, ...fontStacks])),
     rule(':root,\n[data-theme="light"]', [
       'color-scheme: light;',
       ...variables(declarations(lightCss)),

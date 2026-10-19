@@ -75,20 +75,20 @@ const styles = {
   // reads as it will in use, and the outline takes that mode's ink.
   lightGround: {
     display: 'block',
-    borderRadius: '0.375rem',
+    borderRadius: 'var(--radius-xs)',
     background: 'var(--white)',
     color: 'var(--lichen-900)',
   },
   darkGround: {
     display: 'block',
-    borderRadius: '0.375rem',
+    borderRadius: 'var(--radius-xs)',
     background: 'var(--ceramic-800)',
     color: 'var(--ceramic-50)',
   },
   chip: {
     display: 'block',
     height: '2rem',
-    borderRadius: '0.375rem',
+    borderRadius: 'var(--radius-xs)',
     boxShadow: 'inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent)',
   },
 } satisfies Record<string, CSSProperties>;

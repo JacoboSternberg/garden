@@ -14,7 +14,7 @@
   width: 100%;
   /* 14px corners, 16px top and bottom, 18px sides. */
   padding: 1rem 1.125rem;
-  border-radius: 0.875rem;
+  border-radius: var(--radius-xl);
   background: var(--glow-halo), var(--bg-surface);
   /* Inset, so the edge doesn't change the card's size between modes. */
   box-shadow: inset 0 0 0 1px var(--glow-halo-edge);

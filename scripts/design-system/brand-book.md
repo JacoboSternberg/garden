@@ -42,7 +42,8 @@ Sites are "set aside", gardens "rest" and "wake". Use "block" only where precisi
 ## Spacing and layout
 
 - Space comes from the `space-*` scale (multiples of 0.25rem, plus `space-0_5` and `space-1_5`). Don't use values between steps.
-- The popup is 380px wide. Cards use 14px corners; buttons and inputs 10px.
+- The popup is 380px wide.
+- Corners come from the `radius-*` scale, never literal radii. Larger things get rounder corners: `radius-xl` (14px) for cards, menus and block banners; `radius-md` (10px) for buttons, fields, menu options and inline banners; `radius-sm`, `radius-lg` and `radius-xs` for compact, large and link buttons; `radius-full` for pills and circles such as the switch.
 - Leave room. A calm screen has fewer things on it, not smaller ones.
 
 ## Iconography

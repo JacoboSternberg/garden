@@ -77,7 +77,7 @@ const styles = {
   },
   swatch: {
     height: '4.5rem',
-    borderRadius: '0.5rem',
+    borderRadius: 'var(--radius-sm)',
     // Outlines the swatches closest to the ground, light or dark.
     boxShadow: 'inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent)',
   },
