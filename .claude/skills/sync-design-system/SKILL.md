@@ -26,6 +26,8 @@ All three are saved under the scratchpad. Use the saved paths below. If `garden-
 
 In the same message, list the artifact's files with the `list` action, `scope: "files"` and the `url`. The Artifact tool refuses to replace a published file this session hasn't read or listed, and listing them is how step 5 can replace them without pulling their contents into the conversation.
 
+Also in the same message, do a plain `read` of the artifact: the `url` alone, with no `path` or `paths`. The publish in step 5 is refused ("You haven't viewed the latest version of this artifact") until the session has viewed the version itself. Reading its files and listing them don't count.
+
 ## 3. Look for edits made on the page
 
 People can edit tokens on the artifact's page. Saving there rewrites `tokens.json` and sets the index's `lastChange.via` to `"page"`.
@@ -71,7 +73,7 @@ File contents never go into the conversation. Everything is sent from disk.
      - Leave out the images uploaded in step 1.
      - Send `project/components/index.d.ts` as `{ "from": "project/components/index.d.ts", "contentType": "text/plain" }`.
      - Add `"project/<path>": null` for each removal the user approved.
-4. **If the publish is refused** because the artifact changed meanwhile: read the index and the changed files again, list the files again, redo step 3 (page edits) and the index, and publish once more. If it's refused a second time, tell the user and stop.
+4. **If the publish is refused** because the artifact changed meanwhile: do the plain read again, read the index and the changed files again, list the files again, redo step 3 (page edits) and the index, and publish once more. If it's refused a second time, tell the user and stop.
 
 ## 6. Report
 
