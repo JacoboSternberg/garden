@@ -5,7 +5,7 @@ import { Stack } from '@/components/Stack';
 import { Text } from '@/components/Text';
 import { AddSiteForm } from '@/components/AddSiteForm';
 import { BlockedSiteList } from '@/components/BlockedSiteList';
-import { addSite, setSiteEnabled } from '@/lib/blocklist';
+import { addSite, removeSite, restoreSite, setSiteEnabled } from '@/lib/blocklist';
 import type { BlockedSite } from '@/lib/blocklist';
 import { blockedSites } from '@/lib/storage';
 import { gardenState } from './gardenState';
@@ -13,6 +13,9 @@ import { gardenState } from './gardenState';
 export function App() {
   // null until storage has been read, so the empty state doesn't flash.
   const [sites, setSites] = useState<BlockedSite[] | null>(null);
+  // The site just removed and where it stood, for the list's Undo. Kept until
+  // the next change; it goes when the popup closes.
+  const [removed, setRemoved] = useState<{ site: BlockedSite; index: number } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -55,12 +58,48 @@ export function App() {
           return `${result.hostname ?? 'That site'} is already in your garden`;
       }
     }
+    clearRemoved();
     await blockedSites.setValue(result.sites);
     return null;
   }
 
   async function handleToggle(hostname: string, enabled: boolean) {
+    clearRemoved();
     await blockedSites.setValue(setSiteEnabled(await blockedSites.getValue(), hostname, enabled));
+  }
+
+  // Removing and undoing update the list here first, in one transition with
+  // the banner, so the row and the banner animate together; storage then
+  // catches up with the same list.
+  async function handleRemove(hostname: string) {
+    const current = await blockedSites.getValue();
+    const index = current.findIndex((site) => site.hostname === hostname);
+    const site = current[index];
+    if (site === undefined) return;
+    const next = removeSite(current, hostname);
+    startTransition(() => {
+      setSites(next);
+      setRemoved({ site, index });
+    });
+    await blockedSites.setValue(next);
+  }
+
+  async function handleUndo() {
+    if (removed === null) return;
+    const next = restoreSite(await blockedSites.getValue(), removed.site, removed.index);
+    startTransition(() => {
+      setSites(next);
+      setRemoved(null);
+    });
+    await blockedSites.setValue(next);
+  }
+
+  function clearRemoved() {
+    if (removed !== null) {
+      startTransition(() => {
+        setRemoved(null);
+      });
+    }
   }
 
   const state = gardenState(sites ?? []);
@@ -91,6 +130,17 @@ export function App() {
               onToggle={(hostname, enabled) => {
                 handleToggle(hostname, enabled).catch((error: unknown) => {
                   console.error('Garden: could not update the site', error);
+                });
+              }}
+              onRemove={(hostname) => {
+                handleRemove(hostname).catch((error: unknown) => {
+                  console.error('Garden: could not remove the site', error);
+                });
+              }}
+              removed={removed?.site.hostname}
+              onUndo={() => {
+                handleUndo().catch((error: unknown) => {
+                  console.error('Garden: could not put the site back', error);
                 });
               }}
             />
