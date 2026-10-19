@@ -37,7 +37,6 @@ function SpacingSheet() {
                 width: `var(--space-${step})`,
                 height: 'var(--space-4)',
                 background: 'var(--accent-vivid)',
-                borderRadius: 'var(--space-0_5)',
               }}
             />
           </Stack>
