@@ -1,0 +1,16 @@
+/* Garden's corner radii. Like spacing, steps are in rem, so corners grow with
+   the browser's font size; the comments give the px value and what uses each
+   step. Larger things get rounder corners: a link's 6px up to a card's 14px.
+   --radius-full rounds a box into a pill, or a circle when it is square.
+
+   Stylesheets read the custom properties, never literal radii. The
+   Foundations/Radius story checks this file against its list of steps, and
+   that no component sets a radius of its own. */
+:root {
+  --radius-xs: 0.375rem; /* 6px: link buttons */
+  --radius-sm: 0.5rem; /* 8px: compact buttons */
+  --radius-md: 0.625rem; /* 10px: buttons, fields, menu options, inline banners */
+  --radius-lg: 0.75rem; /* 12px: large buttons */
+  --radius-xl: 0.875rem; /* 14px: cards, menus, block banners */
+  --radius-full: 9999px; /* pills and circles: the switch's track and knob */
+}

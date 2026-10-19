@@ -29,7 +29,7 @@
   margin: 0;
   padding: 0 0.75rem;
   border: 1px solid var(--border-control);
-  border-radius: 0.625rem;
+  border-radius: var(--radius-md);
   background: var(--bg-sunken);
   /* Clears the browser's own invalid glow, e.g. Firefox's on a bad URL. */
   box-shadow: none;

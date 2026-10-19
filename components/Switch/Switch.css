@@ -31,7 +31,7 @@
   width: 2.75rem;
   height: 1.625rem;
   border: 1px solid var(--border-control);
-  border-radius: 0.8125rem;
+  border-radius: var(--radius-full);
   background: var(--bg-sunken);
   /* Knob and track recolor together, with no bounce. */
   transition: background-color 160ms ease;
@@ -43,7 +43,7 @@
   left: 0.1875rem;
   width: 1.125rem;
   height: 1.125rem;
-  border-radius: 0.5625rem;
+  border-radius: var(--radius-full);
   background: var(--border-control);
   transition:
     left 160ms ease,

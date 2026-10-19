@@ -4,6 +4,7 @@ import type { Preview } from '@storybook/react-vite';
 import '@/assets/tokens.css';
 import '@/assets/fonts.css';
 import '@/assets/spacing.css';
+import '@/assets/radius.css';
 import '@/entrypoints/popup/style.css';
 import { withCanvas } from './canvas';
 import { themeGlobalType, withTheme } from './theme';

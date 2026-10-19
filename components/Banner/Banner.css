@@ -62,7 +62,7 @@
 .banner--inline {
   gap: 0.625rem;
   padding: 0.625rem 0.75rem;
-  border-radius: 0.625rem;
+  border-radius: var(--radius-md);
 }
 
 .banner--inline .banner__icon {
@@ -82,7 +82,7 @@
 .banner--block {
   gap: 0.75rem;
   padding: 1rem 1.125rem;
-  border-radius: 0.875rem;
+  border-radius: var(--radius-xl);
 }
 
 .banner--block .banner__icon {
