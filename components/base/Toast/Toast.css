@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 3rem; /* 48px */
+  min-height: var(--space-12); /* 48px */
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   overflow: hidden;
   border: 1px solid var(--border-subtle);
@@ -62,7 +62,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 0.125rem;
+  height: var(--space-0_5);
   background: var(--accent);
   transform-origin: left center;
 }
