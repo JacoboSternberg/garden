@@ -259,6 +259,32 @@ export const FocusRingAtEdge: Story = {
   },
 };
 
+/** Each focus ring stops short of the control beside it, whichever of the two has focus. */
+export const FocusRingsClear: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const toggle = canvas.getByRole('switch', { name: 'social.site' });
+    const button = canvas.getByRole('button', { name: 'Options for social.site' });
+    const track = canvasElement.querySelector('.switch__track');
+    if (track === null) throw new Error('The switch has no track');
+    const reach = (element: Element) => {
+      const { outlineWidth, outlineOffset } = getComputedStyle(element);
+      return parseFloat(outlineWidth) + parseFloat(outlineOffset);
+    };
+    const space = button.getBoundingClientRect().left - track.getBoundingClientRect().right;
+
+    toggle.focus();
+    await expect(reach(track)).toBeGreaterThan(0);
+    await expect(space).toBeGreaterThan(reach(track));
+
+    button.focus();
+    await expect(reach(button)).toBeGreaterThan(0);
+    await expect(space).toBeGreaterThan(reach(button));
+  },
+};
+
+/** The same, at night. */
+export const FocusRingsClearDark: Story = { ...FocusRingsClear, globals: { theme: 'dark' } };
+
 /** Pinned to dark mode, so its test also checks dark-mode contrast. */
 export const Dark: Story = { globals: { theme: 'dark' } };
 

@@ -121,7 +121,9 @@ function SiteRow({
   }
 
   return (
-    <Stack as="li" direction="horizontal" align="center" gap="$1">
+    // The gap is more than a focus ring's reach (4px), so neither control's ring
+    // touches the other.
+    <Stack as="li" direction="horizontal" align="center" gap="$2">
       <SwitchRow
         label={site.hostname}
         description={siteStatus(site)}
