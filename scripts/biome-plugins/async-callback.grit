@@ -1,0 +1,18 @@
+// DOM APIs, extension events and React handlers ignore what their callback returns,
+// so a rejected promise from an async callback goes unhandled. Biome's
+// noMisusedPromises misses these. Only inline callbacks are visible to this rule.
+language js(typescript, jsx)
+
+or {
+  JsCallExpression(callee=$callee, arguments=$arguments) as $reported where {
+    $callee <: r"(?:\w+\s*\??\.\s*)*(?:addEventListener|addListener|setTimeout|setInterval|requestAnimationFrame|queueMicrotask)",
+    // The callback itself, not an async function somewhere inside a plain one.
+    $arguments <: r"(?s)\(\s*(?:[^,()]*,\s*)*async\b.*"
+  },
+  JsxAttribute(name=$name, initializer=$initializer) as $reported where {
+    $name <: r"on[A-Z]\w*",
+    $initializer <: r"(?s)=\s*\{\s*async\b.*"
+  }
+} where {
+  register_diagnostic(span=$reported, message="This ignores the promise an async callback returns, so a failure goes unhandled. Make the callback synchronous, and inside it call the async work with `void` and handle the error.")
+}

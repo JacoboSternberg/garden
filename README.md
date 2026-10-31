@@ -37,7 +37,7 @@ pnpm compile          # type-check only
 pnpm lint             # Biome linter (pnpm lint:fix to auto-fix)
 pnpm format           # Biome formatter: format every file (pnpm format:check to only check)
 pnpm build-storybook  # static Storybook → storybook-static/
-pnpm test:unit        # unit tests for lib/ (the *.test.ts files), in Node
+pnpm test:unit        # unit tests for lib/ and scripts/ (the *.test.ts files), in Node
 pnpm test:stories     # run every story as a test (first: pnpm exec playwright install chromium)
 pnpm test             # both
 ```
@@ -69,6 +69,7 @@ components/          React components (pages only), one folder each:
   app/               built for Garden's features, e.g. ScheduleModal
 wxt.config.ts        manifest and build config
 biome.jsonc          lint and format rules, including the framework boundary
+scripts/biome-plugins/  custom lint rules for promises Biome can't see, with their test
 ```
 
 Built with [WXT](https://wxt.dev), which generates the right manifest for each browser from one codebase. The extension's own pages use React; the background and any content scripts stay plain TypeScript so React never ships into other sites. Biome enforces that boundary.

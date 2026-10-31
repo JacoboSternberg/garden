@@ -1,0 +1,18 @@
+// Extension APIs return promises, and an unhandled one fails silently. Biome's
+// noFloatingPromises can't see these: `browser` and `storage` are auto-imported,
+// and `browser`'s types are beyond its inference.
+//
+// GritQL has no types, so this goes by name. It only looks at calls used as bare
+// statements, so `await`, `void`, `return` and `.then()` chains all pass.
+// To allow a new synchronous `browser` or `storage` method, add it to the list.
+language js(typescript, jsx)
+
+JsExpressionStatement(expression=JsCallExpression(callee=$callee)) as $statement where {
+  $callee <: or {
+    r"(?:browser|storage)(?:\s*\??\.\s*\w+)+",
+    // Items from storage.defineItem, such as blockedSites.
+    r"\w+(?:\s*\??\.\s*\w+)*\s*\??\.\s*(?:getValue|setValue|removeValue|getMeta|setMeta|removeMeta|migrate)"
+  },
+  not $callee <: r".*\.\s*(?:addListener|removeListener|hasListener|connect|connectNative|getURL|getManifest|getMessage|reload|restart|defineItem|watch|unwatch)",
+  register_diagnostic(span=$statement, message="This returns a promise, and if it fails nothing will know. Await it, or mark it with `void` and handle the error.")
+}

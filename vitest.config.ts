@@ -4,8 +4,8 @@ import { defineConfig } from 'vitest/config';
 import { WxtVitest } from 'wxt/testing/vitest-plugin';
 
 // Three projects:
-// - `unit` (pnpm test:unit): the `*.test.ts` files beside the code in lib/, in
-//   Node. WXT's plugin provides its auto-imports (e.g. `storage`) and an
+// - `unit` (pnpm test:unit): the `*.test.ts` files beside the code in lib/ and
+//   scripts/, in Node. WXT's plugin provides its auto-imports (e.g. `storage`) and an
 //   in-memory `fakeBrowser` for extension APIs.
 // - `storybook` (pnpm test:stories): every story as a test in headless
 //   Chromium. It must render, its play function must pass, and it must have
@@ -22,7 +22,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['lib/**/*.test.ts'],
+          include: ['lib/**/*.test.ts', 'scripts/**/*.test.ts'],
         },
       },
       {
