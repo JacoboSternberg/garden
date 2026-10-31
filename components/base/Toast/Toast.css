@@ -1,0 +1,75 @@
+/* A toast, from the "Toast" artboards of the design canvas. Sizes are in rem;
+   the comments give the design's px values. Like Banner's, its padding and gaps
+   are part of its shape, so they live here rather than in Box or Stack props.
+
+   --toast-travel is how far it moves as it comes and goes, from where it rests;
+   ToastStack sets the direction. */
+.toast {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-12); /* 48px */
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-overlay);
+  color: var(--text-primary);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+@starting-style {
+  .toast {
+    opacity: 0;
+    transform: translateY(var(--toast-travel, var(--space-2)));
+  }
+}
+
+.toast--leaving {
+  opacity: 0;
+  transform: translateY(var(--toast-travel, var(--space-2)));
+  pointer-events: none;
+}
+
+.toast__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.toast__message {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-block: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+/* A compact button is 36px tall; pulling it into the padding keeps a one-line
+   toast 48px high, with its hit area and focus ring whole. */
+.toast__action {
+  flex: none;
+  margin-block: calc(-1 * var(--space-1));
+}
+
+/* 2px along the bottom edge. Toast.tsx shrinks it towards the left. */
+.toast__bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--space-0_5);
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+/* Under reduced motion it appears and goes at once. */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}

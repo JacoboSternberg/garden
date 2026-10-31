@@ -46,6 +46,7 @@ Commands: `pnpm dev`, `pnpm dev:firefox`, `pnpm build`, `pnpm build:firefox`, `p
 
 - Prefer the platform: CSS transitions/keyframes, the View Transitions API, and the Web Animations API.
 - In React, use `<ViewTransition>` (stable since React 19.3) with `startTransition` for enter/exit and list changes, e.g. removing a site from the block list.
+- The exception is toasts (`components/base/ToastStack/`), which use CSS transitions and the Web Animations API: a toast timing out on its own shouldn't start a view transition of the whole page, whose overlay swallows clicks while it runs.
 - Motion's React components aren't required; add a library only if the platform can't do it.
 - Always respect `prefers-reduced-motion`: every animation needs a still fallback. Motion should soothe, never demand attention.
 

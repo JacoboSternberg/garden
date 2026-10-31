@@ -1,0 +1,37 @@
+/* Where the stack sits and which way it grows. Everything that depends on the
+   edge it is pinned to is in these two rules, and ToastStack.tsx assumes none
+   of it. To pin it to the top: swap `bottom` for `top`, use `column-reverse`,
+   make --toast-travel negative and swap the items' padding to `padding-bottom`.
+
+   The gap between toasts is padding on the items, so moving the pointer from
+   one toast to the next never counts as leaving the stack. */
+.toast-stack {
+  --toast-travel: var(--space-2);
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  /* Only the toasts take the pointer, so an empty stack blocks nothing. */
+  pointer-events: none;
+  /* When the page runs a view transition, e.g. a site's row gliding, named rows
+     would paint over the toasts. A name of its own keeps the stack on top. */
+  view-transition-name: toast-stack;
+}
+
+.toast-stack__item {
+  padding-top: var(--space-2);
+  pointer-events: auto;
+}
+
+/* With nothing animated and no old snapshot, the stack stays live through a
+   view transition, its timers moving. */
+::view-transition-group(toast-stack),
+::view-transition-new(toast-stack) {
+  animation: none;
+}
+
+::view-transition-old(toast-stack) {
+  display: none;
+}
