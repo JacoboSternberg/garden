@@ -60,6 +60,23 @@ export function nextRestChange(
   return edges.length > 0 ? Math.min(...edges) : null;
 }
 
+/** The longest the redirect rules wait for a rebuild while any schedule is in play. */
+const MAX_RULE_REBUILD_WAIT = 60 * 60 * 1000;
+
+/**
+ * When to rebuild the redirect rules next, in epoch milliseconds, or null if
+ * they can't go stale. That is the next change, or within the hour if sooner:
+ * a change is worked out ahead of time on today's clock, so if the user travels
+ * or the clock is set, the rules are only ever an hour behind.
+ */
+export function nextRuleRebuild(
+  sites: readonly BlockedSite[],
+  now: number = Date.now(),
+): number | null {
+  const change = nextRestChange(sites, now);
+  return change === null ? null : Math.min(change, now + MAX_RULE_REBUILD_WAIT);
+}
+
 /** True when the URL's host is a site resting at `now`, or one of its subdomains. */
 export function isBlocked(
   url: string,
