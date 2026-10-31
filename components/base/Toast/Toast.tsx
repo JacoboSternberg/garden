@@ -129,6 +129,8 @@ export function Toast({
         {children}
       </Text>
       {action !== undefined && (
+        // biome-ignore lint/a11y/noStaticElementInteractions: only hears clicks bubbling from the action, which handles the keyboard.
+        // biome-ignore lint/a11y/useKeyWithClickEvents: only hears clicks bubbling from the action, which handles the keyboard.
         <div className="toast__action" onClick={handleActionClick}>
           {action}
         </div>

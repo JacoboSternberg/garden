@@ -164,10 +164,8 @@ type RedirectRule = Browser.declarativeNetRequest.Rule;
 
 // The typings model these as enums, but the enum objects aren't exposed at runtime
 // in every browser (Firefox lacks them), so the rules use the plain string values.
-/* eslint-disable @typescript-eslint/no-unsafe-enum-assignment -- see above */
 const MAIN_FRAME = 'main_frame' as Browser.declarativeNetRequest.ResourceType;
 const REDIRECT = 'redirect' as Browser.declarativeNetRequest.RuleActionType;
-/* eslint-enable @typescript-eslint/no-unsafe-enum-assignment */
 
 /**
  * One declarativeNetRequest rule per site resting at `now`; a site switched off

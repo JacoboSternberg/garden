@@ -89,6 +89,7 @@ export const TypeScaleDark: Story = {
   tags: ['!autodocs'],
   globals: { theme: 'dark' },
   play: async (context) => {
+    // biome-ignore lint/nursery/useAwaitThenable: play can return a promise, which Biome infers as void.
     await TypeScale.play?.(context);
     // --text-primary is ceramic-50 (#e9ece4) at night.
     const body = context.canvasElement.querySelector('[data-variant="body"]');
