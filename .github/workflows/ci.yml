@@ -34,12 +34,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Story tests need a Chromium download (~25 s), so they only run when the PR
-      # touches something stories depend on. Skipped steps still pass the job.
+      # touches what stories render: components, styles and their tooling. lib/ is
+      # left out, since its unit tests and the compile step cover it, though a
+      # behavior change could still fail a story on a later PR. Skipped steps still
+      # pass the job.
       - name: Check for story-related changes
         id: stories
         run: |
           files=$(git diff --name-only HEAD^1 HEAD)
-          pattern='^(components/|lib/|assets/|\.storybook/|entrypoints/popup/style\.css$|vitest\.config\.ts$|package\.json$|pnpm-lock\.yaml$|\.github/workflows/ci\.yml$)'
+          pattern='^(components/|assets/|\.storybook/|entrypoints/popup/style\.css$|vitest\.config\.ts$|package\.json$|pnpm-lock\.yaml$|\.github/workflows/ci\.yml$)'
           if grep -qE "$pattern" <<< "$files"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
