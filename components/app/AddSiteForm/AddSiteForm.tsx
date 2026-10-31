@@ -7,9 +7,11 @@ import './AddSiteForm.css';
 interface AddSiteFormProps {
   /** Adds the site; resolves to an error message to show, or null on success. */
   onAdd: (input: string) => Promise<string | null>;
+  /** An id for the field, so a page can move focus to it. */
+  inputId?: string;
 }
 
-export function AddSiteForm({ onAdd }: AddSiteFormProps) {
+export function AddSiteForm({ onAdd, inputId }: AddSiteFormProps) {
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -28,6 +30,7 @@ export function AddSiteForm({ onAdd }: AddSiteFormProps) {
     >
       <Stack direction="horizontal" gap="$2" align="flex-start">
         <LineInput
+          id={inputId}
           label="Set aside a site"
           caution={error ?? undefined}
           inputMode="url"
