@@ -1,6 +1,8 @@
 // Shared block-list logic. Framework-free on purpose: imported by the background
 // script, content scripts and the React pages alike. Do not import React here.
 import type { Browser } from 'wxt/browser';
+import { isWithinTimeRange, nextTimeRangeEdge } from './time';
+import type { TimeRange } from './time';
 
 export interface BlockedSite {
   /** Normalized hostname without a leading "www.", e.g. "youtube.com". */
@@ -9,6 +11,8 @@ export interface BlockedSite {
   addedAt: number;
   /** Whether the site is resting (blocked). Switching it off keeps it on the list, open for now. */
   enabled: boolean;
+  /** The hours it rests each day, in the user's local time. Without one, it rests all day. */
+  schedule?: TimeRange;
 }
 
 /**
@@ -30,14 +34,45 @@ export function normalizeHostname(input: string): string | null {
   }
 }
 
-/** True when the URL's host is a resting site or one of its subdomains. */
-export function isBlocked(url: string, sites: readonly BlockedSite[]): boolean {
+/**
+ * True when the site is resting at `now`: it is switched on, and either has no
+ * schedule or is inside its hours in the user's local time.
+ */
+export function isResting(site: BlockedSite, now: number = Date.now()): boolean {
+  if (!site.enabled) return false;
+  return site.schedule === undefined || isWithinTimeRange(site.schedule, now);
+}
+
+/**
+ * When the next site starts or stops resting because of its schedule, in epoch
+ * milliseconds, or null if none will. The redirect rules have no notion of
+ * time, so they need rebuilding at that moment.
+ */
+export function nextRestChange(
+  sites: readonly BlockedSite[],
+  now: number = Date.now(),
+): number | null {
+  const edges = sites.flatMap((site) => {
+    if (!site.enabled || site.schedule === undefined) return [];
+    const edge = nextTimeRangeEdge(site.schedule, now);
+    return edge === null ? [] : [edge];
+  });
+  return edges.length > 0 ? Math.min(...edges) : null;
+}
+
+/** True when the URL's host is a site resting at `now`, or one of its subdomains. */
+export function isBlocked(
+  url: string,
+  sites: readonly BlockedSite[],
+  now: number = Date.now(),
+): boolean {
   const hostname = normalizeHostname(url);
   if (hostname === null) return false;
 
   return sites.some(
     (site) =>
-      site.enabled && (hostname === site.hostname || hostname.endsWith(`.${site.hostname}`)),
+      isResting(site, now) &&
+      (hostname === site.hostname || hostname.endsWith(`.${site.hostname}`)),
   );
 }
 
@@ -109,14 +144,17 @@ const REDIRECT = 'redirect' as Browser.declarativeNetRequest.RuleActionType;
 /* eslint-enable @typescript-eslint/no-unsafe-enum-assignment */
 
 /**
- * One declarativeNetRequest rule per resting site; a site switched off gets
- * none. Each rule redirects top-level navigations to the site (and its
- * subdomains, which `requestDomains` covers) to the blocked page, before the
- * request is sent.
+ * One declarativeNetRequest rule per site resting at `now`; a site switched off
+ * or outside its hours gets none. Each rule redirects top-level navigations to
+ * the site (and its subdomains, which `requestDomains` covers) to the blocked
+ * page, before the request is sent.
  */
-export function toRedirectRules(sites: readonly BlockedSite[]): RedirectRule[] {
+export function toRedirectRules(
+  sites: readonly BlockedSite[],
+  now: number = Date.now(),
+): RedirectRule[] {
   return sites
-    .filter((site) => site.enabled)
+    .filter((site) => isResting(site, now))
     .map((site, index) => ({
       id: index + 1,
       condition: {

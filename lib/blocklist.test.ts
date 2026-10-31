@@ -3,6 +3,8 @@ import {
   BLOCKED_PAGE_PATH,
   addSite,
   isBlocked,
+  isResting,
+  nextRestChange,
   normalizeHostname,
   removeSite,
   restoreSite,
@@ -185,5 +187,74 @@ describe('toRedirectRules', () => {
   it('has no rules when nothing is resting', () => {
     expect(toRedirectRules([site('news.site', false)])).toEqual([]);
     expect(toRedirectRules([])).toEqual([]);
+  });
+});
+
+describe('schedules', () => {
+  /** Epoch milliseconds for a time on the local clock. */
+  const at = (hours: number, minutes = 0, day = 30) =>
+    new Date(2026, 9, day, hours, minutes).getTime();
+  const nineToFive = { start: 9 * 60, end: 17 * 60 };
+  const site: BlockedSite = { hostname: 'news.site', addedAt, enabled: true };
+  const scheduled: BlockedSite = { ...site, schedule: nineToFive };
+
+  describe('isResting', () => {
+    it('rests all day without a schedule', () => {
+      expect(isResting(site, at(3))).toBe(true);
+    });
+
+    it('rests only inside its hours with a schedule', () => {
+      expect(isResting(scheduled, at(8, 59))).toBe(false);
+      expect(isResting(scheduled, at(9))).toBe(true);
+      expect(isResting(scheduled, at(17))).toBe(false);
+    });
+
+    it('stays open when switched off, even inside its hours', () => {
+      expect(isResting({ ...scheduled, enabled: false }, at(12))).toBe(false);
+      expect(isResting({ ...site, enabled: false }, at(12))).toBe(false);
+    });
+  });
+
+  describe('isBlocked', () => {
+    it('follows the schedule, for subdomains too', () => {
+      expect(isBlocked('https://news.site/a', [scheduled], at(12))).toBe(true);
+      expect(isBlocked('https://m.news.site/a', [scheduled], at(12))).toBe(true);
+      expect(isBlocked('https://news.site/a', [scheduled], at(18))).toBe(false);
+    });
+  });
+
+  describe('toRedirectRules', () => {
+    it('makes rules only for sites resting at that moment, with no gaps in the ids', () => {
+      const other: BlockedSite = { hostname: 'video.site', addedAt, enabled: true };
+      const sites = [scheduled, other];
+      expect(toRedirectRules(sites, at(12)).map((rule) => rule.condition.requestDomains)).toEqual([
+        ['news.site'],
+        ['video.site'],
+      ]);
+      const evening = toRedirectRules(sites, at(18));
+      expect(evening.map((rule) => rule.condition.requestDomains)).toEqual([['video.site']]);
+      expect(evening.map((rule) => rule.id)).toEqual([1]);
+    });
+  });
+
+  describe('nextRestChange', () => {
+    it('is null when no schedule can change anything', () => {
+      expect(nextRestChange([], at(12))).toBeNull();
+      expect(nextRestChange([site], at(12))).toBeNull();
+      expect(nextRestChange([{ ...scheduled, enabled: false }], at(12))).toBeNull();
+      expect(nextRestChange([{ ...site, schedule: { start: 540, end: 540 } }], at(12))).toBeNull();
+    });
+
+    it('is the soonest edge of any site', () => {
+      const evening: BlockedSite = {
+        hostname: 'video.site',
+        addedAt,
+        enabled: true,
+        schedule: { start: 13 * 60, end: 15 * 60 },
+      };
+      expect(nextRestChange([scheduled, evening], at(12))).toBe(at(13));
+      expect(nextRestChange([scheduled, evening], at(16))).toBe(at(17));
+      expect(nextRestChange([scheduled, evening], at(18))).toBe(at(9, 0, 31));
+    });
   });
 });
