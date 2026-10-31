@@ -121,6 +121,7 @@ export const ShowToast: Story = {
 
 /** When its time runs out the toast leaves the page and says so, once. */
 export const LeavesWhenTimeRunsOut: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { duration: 300, onDismiss: fn() },
   render: (args) => <Demo {...args} />,
   play: async ({ args, canvas }) => {
@@ -135,6 +136,7 @@ export const LeavesWhenTimeRunsOut: Story = {
 
 /** Hovering freezes the countdown and the bar; leaving resumes from where it stopped. */
 export const PausesOnHover: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { duration: 800, onDismiss: fn() },
   render: (args) => <Demo {...args} />,
   play: async ({ args, canvas, canvasElement }) => {
@@ -158,6 +160,7 @@ export const PausesOnHover: Story = {
 
 /** Focus inside the toast freezes it too, and moving away resumes it. */
 export const PausesOnFocus: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { duration: 800, action: undo(), onDismiss: fn() },
   render: (args) => <Demo {...args} />,
   play: async ({ args, canvas }) => {
@@ -178,6 +181,7 @@ const onUndo = fn();
 
 /** The action runs first, then the toast leaves straight away. */
 export const ActionDismisses: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { action: undo(onUndo), onDismiss: fn() },
   render: (args) => <Demo {...args} />,
   play: async ({ args, canvas }) => {
@@ -194,6 +198,7 @@ export const ActionDismisses: Story = {
 
 /** Set to `open={false}`, it leaves through the same exit. */
 export const SentAway: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { open: false, onDismiss: fn() },
   play: async ({ args, canvas }) => {
     await waitFor(async () => {
@@ -205,7 +210,7 @@ export const SentAway: Story = {
 
 /** Under reduced motion there's no fade or slide, and the bar steps down once a second. */
 export const StillUnderReducedMotion: Story = {
-  tags: ['motion', '!autodocs'],
+  tags: ['motion', '!autodocs', 'test-only'],
   args: { duration: 2500 },
   render: (args) => <Demo {...args} />,
   play: async ({ canvas, canvasElement }) => {

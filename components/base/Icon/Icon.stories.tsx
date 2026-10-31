@@ -54,6 +54,7 @@ export const Bold: Story = {
 
 /** A name Garden doesn't bundle draws nothing and says so. */
 export const NotBundled: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { name: 'non-existent-icon-000' },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('svg')).toBeNull();

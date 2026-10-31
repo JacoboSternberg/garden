@@ -156,6 +156,7 @@ export const Three: Story = {
 
 /** A fourth toast sends the oldest out; the live region is still the same element. */
 export const FourthPushesOutOldest: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => <Demo />,
   play: async ({ canvas }) => {
     const stack = canvas.getByRole('status');
@@ -176,6 +177,7 @@ export const FourthPushesOutOldest: Story = {
 
 /** Showing the same `id` again replaces the toast, rather than adding a second. */
 export const SameIdReplaces: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => <Demo />,
   play: async ({ canvas }) => {
     const save = canvas.getByRole('button', { name: 'Save the schedule' });
@@ -190,6 +192,7 @@ export const SameIdReplaces: Story = {
 
 /** The pointer over one toast pauses them all, and leaving resumes them. */
 export const HoverPausesAll: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => <Demo duration={800} />,
   play: async ({ canvas }) => {
     const add = canvas.getByRole('button', { name: 'Remove a site' });
@@ -210,6 +213,7 @@ export const HoverPausesAll: Story = {
 
 /** The oldest is on top and leaves first, so nothing below it moves. */
 export const OldestLeavesWithoutMovingTheRest: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => <OldestLeaving />,
   play: async ({ canvas }) => {
     const newest = canvas.getByText(/^games\.site/);

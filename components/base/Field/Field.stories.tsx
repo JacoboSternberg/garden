@@ -31,6 +31,7 @@ export const Default: Story = {
 
 /** A given id is kept, so a page can point at the control. */
 export const WithId: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { id: 'garden-name' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('textbox', { name: 'Name this garden' })).toHaveAttribute(

@@ -111,6 +111,7 @@ export const SameTimes: Story = {
 
 /** Cancel closes it without saving, and reopening starts from the saved hours again. */
 export const Cancel: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { schedule: { start: 9 * 60, end: 17 * 60 } },
   play: async ({ args, canvas }) => {
     await open(canvas);

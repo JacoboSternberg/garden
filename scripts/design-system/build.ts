@@ -56,10 +56,18 @@ function copy(from: string, to: string): void {
   copyFileSync(join(root, from), target);
 }
 
-/** A component's story exports, in source order. */
+/**
+ * A component's showcase stories, in source order. Stories tagged `test-only`
+ * exist to run `play` checks, not to show the component, so the cards skip them.
+ * The tag is read from the source, so a story that spreads another must list its own.
+ */
 function storyExports(name: string): string[] {
   const source = readFileSync(join(root, folders[name] ?? '', `${name}.stories.tsx`), 'utf8');
-  return [...source.matchAll(/^export const (\w+)/gm)].map(([, story = '']) => story);
+  return source
+    .split(/^(?=export const )/m)
+    .filter((block) => !/\btags:\s*\[[^\]]*'test-only'/.test(block))
+    .map((block) => /^export const (\w+)/.exec(block)?.[1])
+    .filter((story): story is string => story !== undefined);
 }
 
 /** Storybook's own naming: LongHostname → "Long Hostname". */

@@ -114,6 +114,7 @@ export const Disabled: Story = {
 
 /** Keyboard focus rings the track: 2px, 2px out. Space and Enter both flip it. */
 export const KeyboardFocus: Story = {
+  tags: ['test-only', '!autodocs'],
   render: (args) => <ControlledSwitch {...args} />,
   play: async ({ canvas }) => {
     await userEvent.tab();
@@ -134,6 +135,7 @@ export const KeyboardFocus: Story = {
 
 /** Named by text elsewhere on the page with `aria-labelledby`, e.g. a table's column header. */
 export const LabelledBy: Story = {
+  tags: ['test-only', '!autodocs'],
   render: (args) => (
     <Stack direction="horizontal" gap="$4" align="center">
       <Text variant="body" id="weekends-heading">
