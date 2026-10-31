@@ -1,0 +1,105 @@
+/* The garden bed, from the "Final spec" boards of the popup empty states design:
+   a sunken panel drawn like a raked sand garden, filling what its column leaves.
+   The drawing uses semantic tokens only, so it follows light and dark. */
+.garden-bed {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 8.75rem;
+  border-radius: var(--radius-xl);
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+
+.garden-bed--suggest {
+  padding: var(--space-4);
+}
+
+/* The whole bed is a label for the add field, so it asks for text like one. */
+.garden-bed--prompt {
+  align-items: center;
+  padding: var(--space-5);
+  border: 1px dashed var(--border-default);
+  cursor: text;
+}
+
+.garden-bed--prompt:hover {
+  border-color: var(--border-decor);
+}
+
+.garden-bed--quiet {
+  min-height: 4.5rem;
+}
+
+.garden-bed__drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.garden-bed__rake,
+.garden-bed__ring {
+  fill: none;
+  stroke-width: 1;
+}
+
+.garden-bed__rake {
+  stroke: var(--border-default);
+}
+
+.garden-bed__ring {
+  stroke: var(--border-decor);
+}
+
+.garden-bed__clearing {
+  fill: var(--bg-sunken);
+}
+
+.garden-bed__stone {
+  fill: var(--border-decor);
+}
+
+/* The prompt's copy clears its own patch of sand, so the lines don't run through it. */
+.garden-bed__prompt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-sunken);
+  text-align: center;
+}
+
+.garden-bed__prompt-line {
+  color: var(--text-secondary);
+}
+
+.garden-bed__card {
+  position: relative;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.garden-bed__tab {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.garden-bed__caption {
+  color: var(--text-muted);
+}
+
+/* The list's own face for a hostname, like .switch-row__label. */
+.garden-bed__hostname {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

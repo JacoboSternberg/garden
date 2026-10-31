@@ -8,9 +8,11 @@ import { Text } from '@/components/base/Text';
 import { ToastStack, useToasts } from '@/components/base/ToastStack';
 import { AddSiteForm } from '@/components/app/AddSiteForm';
 import { BlockedSiteList } from '@/components/app/BlockedSiteList';
+import { GardenBed, gardenBedMode } from '@/components/app/GardenBed';
 import { ScheduleModal } from '@/components/app/ScheduleModal';
 import { addSite, removeSite, restoreSite, setSiteEnabled, setSiteSchedule } from '@/lib/blocklist';
 import type { BlockedSite } from '@/lib/blocklist';
+import { currentTabSite } from '@/lib/currentTab';
 import { formatTimeRange } from '@/lib/time';
 import type { TimeRange } from '@/lib/time';
 import { blockedSites } from '@/lib/storage';
@@ -21,6 +23,9 @@ const addSiteInputId = 'add-site-input';
 export function App() {
   // null until storage has been read, so the empty state doesn't flash.
   const [sites, setSites] = useState<BlockedSite[] | null>(null);
+  // The site of the tab the popup opened over, if it is one. Read along with the
+  // list, so the bed doesn't flash from one mode to the other.
+  const [tabSite, setTabSite] = useState<string | null>(null);
   // The site an Undo just put back, whose options button should take focus.
   const [restored, setRestored] = useState<{ hostname: string } | null>(null);
   // The site whose schedule is being set or edited, while the modal is up.
@@ -29,9 +34,12 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    blockedSites.getValue().then(
-      (value) => {
-        if (active) setSites(value);
+    Promise.all([blockedSites.getValue(), currentTabSite()]).then(
+      ([value, site]) => {
+        if (active) {
+          setTabSite(site);
+          setSites(value);
+        }
       },
       (error: unknown) => {
         console.error('Garden: could not read the block list', error);
@@ -70,6 +78,16 @@ export function App() {
     }
     await blockedSites.setValue(result.sites);
     return null;
+  }
+
+  // The card goes as the site joins the list, so focus moves to the site's row.
+  async function handleSetAside(hostname: string) {
+    const message = await handleAdd(hostname);
+    if (message === null) {
+      setRestored({ hostname });
+    } else {
+      console.error('Garden: could not set the site aside:', message);
+    }
   }
 
   async function handleToggle(hostname: string, enabled: boolean) {
@@ -169,6 +187,7 @@ export function App() {
 
   const state = gardenState(sites ?? []);
   const scheduledSite = sites?.find((site) => site.hostname === scheduling);
+  const bedMode = sites === null ? null : gardenBedMode(sites.length, tabSite);
 
   return (
     // A fixed height, the browser's limit for popups: a popup that resized with
@@ -183,7 +202,7 @@ export function App() {
       </Stack>
       {/* Hidden until storage has been read, so the empty card doesn't flash. */}
       {sites !== null && (
-        <Stack gap="$5" p-x="$5" p-t="$4" p-b="$5" style={{ flex: '1 1 auto', minHeight: 0 }}>
+        <Stack gap="$4" p-x="$5" p-t="$4" p-b="$5" style={{ flex: '1 1 auto', minHeight: 0 }}>
           <RestingCard title={state.title}>{state.line}</RestingCard>
           <AddSiteForm onAdd={handleAdd} inputId={addSiteInputId} />
           {/* Mounted even while empty: React doesn't animate a row in when the
@@ -212,6 +231,19 @@ export function App() {
               }}
               focusRequest={restored}
             />
+            {bedMode === 'suggest' && tabSite !== null && (
+              <GardenBed
+                mode="suggest"
+                hostname={tabSite}
+                onSetAside={() => {
+                  handleSetAside(tabSite).catch((error: unknown) => {
+                    console.error('Garden: could not set the site aside', error);
+                  });
+                }}
+              />
+            )}
+            {bedMode === 'prompt' && <GardenBed mode="prompt" inputId={addSiteInputId} />}
+            {bedMode === 'quiet' && <GardenBed mode="quiet" />}
           </Stack>
         </Stack>
       )}

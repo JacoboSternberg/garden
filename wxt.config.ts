@@ -19,7 +19,8 @@ export default defineConfig({
     // storage: the block list (lib/storage.ts).
     // declarativeNetRequest: redirect blocked sites (entrypoints/background.ts).
     // alarms: rebuild those rules when a site's schedule starts or ends.
-    permissions: ['storage', 'declarativeNetRequest', 'alarms'],
+    // activeTab: offer the current tab's site in the empty popup (lib/currentTab.ts).
+    permissions: ['storage', 'declarativeNetRequest', 'alarms', 'activeTab'],
     // Redirect rules need host access to the sites they redirect; users choose
     // which sites, so this can't be narrowed ahead of time.
     host_permissions: ['<all_urls>'],
