@@ -95,6 +95,7 @@ export const LongLabel: Story = {
  * and Escape and Tab close the menu.
  */
 export const Keyboard: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { autoFocus: true, options: siteOptions({ remove: { disabled: true } }) },
   play: async ({ args, canvas, userEvent }) => {
     const first = canvas.getByRole('menuitem', { name: 'Set schedule' });

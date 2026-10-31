@@ -102,6 +102,7 @@ const dismissed = fn();
 
 /** Dismissing calls `onDismiss`; the page then removes the banner. */
 export const Dismiss: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => <InfoBlockBanner onDismiss={dismissed} />,
   play: async ({ canvas }) => {
     dismissed.mockClear();

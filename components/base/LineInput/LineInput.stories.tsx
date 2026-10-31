@@ -100,6 +100,7 @@ export const Caution: Story = {
 
 /** The caution shows when the field loses focus, never while typing, and clears on the next edit. */
 export const CautionOnBlur: Story = {
+  tags: ['test-only', '!autodocs'],
   args: {
     label: 'Set aside a site',
     hint: 'Paste a full address or just the domain',
@@ -133,6 +134,7 @@ export const Disabled: Story = {
 
 /** Keyboard focus lifts the fill to the surface and adds the ring: 2px, 2px out. */
 export const KeyboardFocus: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ canvas }) => {
     const field = canvas.getByRole('textbox', { name: 'Name this garden' });
     const restingFill = getComputedStyle(field).backgroundColor;

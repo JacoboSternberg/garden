@@ -126,6 +126,7 @@ export const WithoutDescription: Story = {
 
 /** Escape asks the holder to close it, and focus goes back. */
 export const Escape: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ args, canvas }) => {
     const { trigger, dialog } = await openModal(canvas);
     await userEvent.keyboard('{Escape}');
@@ -137,6 +138,7 @@ export const Escape: Story = {
 
 /** A click on the scrim closes it. A click on the surface doesn't. */
 export const ScrimClick: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ args, canvas }) => {
     const { dialog } = await openModal(canvas);
     await userEvent.click(canvas.getByRole('heading', { name: 'Set a schedule' }));
@@ -151,6 +153,7 @@ export const ScrimClick: Story = {
 
 /** A press that starts on the surface and ends on the scrim, like a drag, doesn't close it. */
 export const DragOffTheSurface: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ args, canvas }) => {
     const { dialog } = await openModal(canvas);
     const heading = canvas.getByRole('heading', { name: 'Set a schedule' });
@@ -204,7 +207,7 @@ export const Dark: Story = {
 
 /** Under reduced motion it appears at once, with nothing to wait for. */
 export const StillUnderReducedMotion: Story = {
-  tags: ['motion', '!autodocs'],
+  tags: ['motion', '!autodocs', 'test-only'],
   play: async ({ canvas }) => {
     const { dialog } = await openModal(canvas);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

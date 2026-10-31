@@ -52,6 +52,7 @@ export const Default: Story = {
 
 /** A side beats its axis, which beats every side: here `p`, then `p-y`, then `p-t`. */
 export const PaddingPrecedence: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { p: '$4', 'p-y': '$2', 'p-t': '$0', 'data-testid': 'box' } as Story['args'],
   play: async ({ canvas }) => {
     await expect(canvas.getByTestId('box')).toHaveStyle({
@@ -107,6 +108,7 @@ export const Layout: Story = {
 
 /** Spacing props never reach the element as attributes. */
 export const NoStrayAttributes: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { p: '$2', 'm-x': '$4', 'data-testid': 'box' } as Story['args'],
   play: async ({ canvas }) => {
     const box = canvas.getByTestId('box');

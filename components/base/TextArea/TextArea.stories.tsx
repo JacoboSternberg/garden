@@ -81,6 +81,7 @@ export const Disabled: Story = {
 
 /** Keyboard focus lifts the fill to the surface and adds the ring: 2px, 2px out. */
 export const KeyboardFocus: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ canvas }) => {
     const field = canvas.getByRole('textbox', { name: 'A note to your future self' });
     const restingFill = getComputedStyle(field).backgroundColor;

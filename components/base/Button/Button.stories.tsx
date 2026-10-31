@@ -147,6 +147,7 @@ export const Disabled: Story = {
 
 /** Keyboard focus shows the focus ring: 2px, 2px out. */
 export const KeyboardFocus: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { variant: 'secondary', children: 'Schedule' },
   play: async ({ args, canvas }) => {
     await userEvent.tab();
@@ -164,6 +165,7 @@ export const KeyboardFocus: Story = {
 
 /** `type="submit"` makes the button a form's action. */
 export const Submit: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { type: 'submit' },
   render: (args) => (
     <form
@@ -185,6 +187,7 @@ export const Submit: Story = {
 
 /** Buttons take Box's margin props, but not padding, which the size sets. */
 export const Margin: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => (
     <Stack direction="horizontal" align="center" p="$3" style={{ background: 'var(--bg-surface)' }}>
       <Text variant="body">social.site</Text>

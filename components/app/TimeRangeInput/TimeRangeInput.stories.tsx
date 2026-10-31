@@ -130,6 +130,7 @@ export const Disabled: Story = {
 
 /** The arrow keys, PageUp, PageDown, Home and End move the highlight; Enter picks. */
 export const Keyboard: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { start: nine, end: five },
   play: async ({ args, canvas }) => {
     const start = canvas.getByRole('button', { name: 'Start time, 9:00 am' });
@@ -170,6 +171,7 @@ export const Keyboard: Story = {
 
 /** Escape closes the list and nothing else, without changing the time. */
 export const Escape: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { start: nine, end: five },
   play: async ({ args, canvas }) => {
     const start = canvas.getByRole('button', { name: 'Start time, 9:00 am' });
@@ -184,6 +186,7 @@ export const Escape: Story = {
 
 /** Tab closes the list and moves on to the next field. */
 export const TabOut: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { start: nine, end: five },
   play: async ({ canvas }) => {
     const start = canvas.getByRole('button', { name: 'Start time, 9:00 am' });
@@ -197,6 +200,7 @@ export const TabOut: Story = {
 
 /** Opening one field's list closes the other's. */
 export const OneListAtATime: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { start: nine, end: five },
   play: async ({ canvas }) => {
     const start = canvas.getByRole('button', { name: 'Start time, 9:00 am' });
@@ -213,6 +217,7 @@ export const OneListAtATime: Story = {
 
 /** A time the list doesn't offer still reads in its field; the list opens on the placeholder. */
 export const OffTheList: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { start: 9 * 60 + 15, end: five },
   play: async ({ canvas }) => {
     const start = canvas.getByRole('button', { name: 'Start time, 9:15 am' });

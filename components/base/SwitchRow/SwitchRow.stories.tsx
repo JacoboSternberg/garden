@@ -57,6 +57,7 @@ export const LabelOnly: Story = {
 
 /** Clicking the label flips the switch too. */
 export const ClickLabel: Story = {
+  tags: ['test-only', '!autodocs'],
   render: (args) => <ControlledRow {...args} />,
   play: async ({ args, canvas }) => {
     const control = canvas.getByRole('switch', { name: 'Block on weekends' });

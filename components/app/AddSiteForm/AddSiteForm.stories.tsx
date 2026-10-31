@@ -33,6 +33,7 @@ export const Empty: Story = {
 
 /** Adding a site clears the field. */
 export const Added: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByLabelText('Set aside a site');
     await userEvent.type(input, 'example.com');

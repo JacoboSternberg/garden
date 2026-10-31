@@ -35,6 +35,7 @@ export const WithSites: Story = {};
 
 /** Switching a site calls onToggle with the new value. */
 export const Toggle: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('switch', { name: 'social.site' }));
     await expect(args.onToggle).toHaveBeenCalledWith('social.site', false);
@@ -150,6 +151,7 @@ function Controlled({ initialSites = meta.args.sites }: { initialSites?: Blocked
 
 /** Holds the list itself, so the row's status follows its switch. */
 export const Interactive: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('switch', { name: 'news.site' }));
@@ -224,7 +226,7 @@ async function viewTransitionAnimations(act: () => Promise<void>): Promise<CSSAn
  * `pnpm test:stories` runs this with and without reduced motion (the `motion` tag).
  */
 export const AddSite: Story = {
-  tags: ['motion'],
+  tags: ['motion', 'test-only', '!autodocs'],
   render: () => <Growing />,
   play: async ({ canvas, userEvent }) => {
     const animations = await viewTransitionAnimations(() =>
@@ -247,6 +249,7 @@ export const AddSite: Story = {
 
 /** The focus ring of a button at the list's edge isn't clipped by its scrolling. */
 export const FocusRingAtEdge: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ canvas }) => {
     const list = canvas.getByRole('list');
     const button = canvas.getByRole('button', { name: 'Options for social.site' });
@@ -261,6 +264,7 @@ export const FocusRingAtEdge: Story = {
 
 /** Each focus ring stops short of the control beside it, whichever of the two has focus. */
 export const FocusRingsClear: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ canvas, canvasElement }) => {
     const toggle = canvas.getByRole('switch', { name: 'social.site' });
     const button = canvas.getByRole('button', { name: 'Options for social.site' });
@@ -283,7 +287,11 @@ export const FocusRingsClear: Story = {
 };
 
 /** The same, at night. */
-export const FocusRingsClearDark: Story = { ...FocusRingsClear, globals: { theme: 'dark' } };
+export const FocusRingsClearDark: Story = {
+  ...FocusRingsClear,
+  tags: ['test-only', '!autodocs'],
+  globals: { theme: 'dark' },
+};
 
 /** Pinned to dark mode, so its test also checks dark-mode contrast. */
 export const Dark: Story = { globals: { theme: 'dark' } };
@@ -320,6 +328,7 @@ export const MenuOpen: Story = {
  * opens above the button instead, the same 4px away.
  */
 export const MenuAtBottom: Story = {
+  tags: ['test-only', '!autodocs'],
   decorators: [
     (Story) => (
       <div style={{ position: 'fixed', insetInline: 0, bottom: 0 }}>
@@ -351,6 +360,7 @@ export const MenuOpenDark: Story = { ...MenuOpen, globals: { theme: 'dark' } };
  * closes it with focus back on the button. Tab closes it too.
  */
 export const MenuKeyboard: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Options for social.site' });
     const option = () => canvas.getByRole('menuitem', { name: 'Set a schedule' });
@@ -376,6 +386,7 @@ export const MenuKeyboard: Story = {
  * input, which a story can't send.)
  */
 export const MenuClosing: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Options for social.site' }));
     const video = canvas.getByRole('button', { name: 'Options for video.site' });
@@ -391,6 +402,7 @@ export const MenuClosing: Story = {
 
 /** Choosing "Remove site" closes the menu and calls onRemove with the site. */
 export const Remove: Story = {
+  tags: ['test-only', '!autodocs'],
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Options for news.site' }));
     await userEvent.click(canvas.getByRole('menuitem', { name: 'Remove site' }));
@@ -405,6 +417,7 @@ export const Remove: Story = {
  * back where it was, as it was, with focus on its options button again.
  */
 export const RemoveAndUndo: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Options for news.site' }));
@@ -432,6 +445,7 @@ export const RemoveAndUndo: Story = {
 
 /** The last row's neighbor is the one before it. */
 export const RemoveLastRow: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Options for video.site' }));
@@ -444,6 +458,7 @@ export const RemoveLastRow: Story = {
 
 /** Each removal keeps its own Undo, which brings back its own site. */
 export const RemoveThreeUndoEach: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     for (const hostname of ['social.site', 'news.site', 'video.site']) {
@@ -496,6 +511,7 @@ export const ScheduledDark: Story = { ...Scheduled, globals: { theme: 'dark' } }
 
 /** A site without a schedule offers to set one, above a line and "Remove site". */
 export const MenuWithoutSchedule: Story = {
+  tags: ['test-only', '!autodocs'],
   args: { sites: scheduledSites },
   play: async ({ args, canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Options for news.site' });
@@ -540,6 +556,7 @@ export const MenuWithScheduleDark: Story = { ...MenuWithSchedule, globals: { the
  * the row's status following along and focus back on its options button each time.
  */
 export const ScheduleRoundTrip: Story = {
+  tags: ['test-only', '!autodocs'],
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     const news = () => canvas.getByRole('switch', { name: 'news.site' });
