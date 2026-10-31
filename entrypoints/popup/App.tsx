@@ -11,6 +11,7 @@ import { BlockedSiteList } from '@/components/app/BlockedSiteList';
 import { ScheduleModal } from '@/components/app/ScheduleModal';
 import { addSite, removeSite, restoreSite, setSiteEnabled, setSiteSchedule } from '@/lib/blocklist';
 import type { BlockedSite } from '@/lib/blocklist';
+import { formatTimeRange } from '@/lib/time';
 import type { TimeRange } from '@/lib/time';
 import { blockedSites } from '@/lib/storage';
 import { gardenState } from './gardenState';
@@ -83,12 +84,41 @@ export function App() {
     await blockedSites.setValue(
       setSiteEnabled(setSiteSchedule(current, hostname, schedule), hostname, true),
     );
+    show({
+      id: `schedule:${hostname}`,
+      message: `${hostname} rests ${formatTimeRange(schedule)}`,
+      icon: <Icon name="clock" />,
+    });
   }
 
   async function handleClearSchedule(hostname: string) {
-    await blockedSites.setValue(
-      setSiteSchedule(await blockedSites.getValue(), hostname, undefined),
-    );
+    const current = await blockedSites.getValue();
+    const schedule = current.find((site) => site.hostname === hostname)?.schedule;
+    await blockedSites.setValue(setSiteSchedule(current, hostname, undefined));
+    show({
+      id: `schedule:${hostname}`,
+      message: `${hostname} no longer has a schedule`,
+      icon: <Icon name="clock-off" />,
+      action:
+        schedule === undefined ? undefined : (
+          <Button
+            variant="link"
+            size="compact"
+            onClick={() => {
+              handleRestoreSchedule(hostname, schedule).catch((error: unknown) => {
+                console.error('Garden: could not put the schedule back', error);
+              });
+            }}
+          >
+            Undo
+          </Button>
+        ),
+    });
+  }
+
+  async function handleRestoreSchedule(hostname: string, schedule: TimeRange) {
+    setRestored({ hostname });
+    await blockedSites.setValue(setSiteSchedule(await blockedSites.getValue(), hostname, schedule));
   }
 
   // Removing and undoing update the list here first, in one transition, so the
