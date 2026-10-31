@@ -1,0 +1,14 @@
+// In a story's play function, an unawaited interaction or assertion runs after the
+// test has moved on, so it can pass without checking anything. Registered for
+// stories only: in Vitest's unit tests, `expect` is synchronous.
+language js(typescript, jsx)
+
+JsExpressionStatement(expression=JsCallExpression(callee=$callee)) as $statement where {
+  $callee <: or {
+    r"userEvent\s*\.\s*\w+",
+    r"waitFor",
+    r"step",
+    r"(?s)expect(?:\s*\.\s*\w+)?\s*\(.*\)(?:\s*\.\s*\w+)+"
+  },
+  register_diagnostic(span=$statement, message="Await this, or the story can finish before it runs.")
+}

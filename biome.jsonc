@@ -29,6 +29,16 @@
   "yaml": { "formatter": { "bracketSpacing": false } },
   // Not turned on: sorting imports can reorder the CSS imports, and CSS order matters.
   "assist": { "enabled": false },
+  // What Biome's type inference can't see. Each plugin says why at the top of its file,
+  // and scripts/biome-plugins/plugins.test.ts checks them against bad code.
+  "plugins": [
+    "./scripts/biome-plugins/floating-extension-promise.grit",
+    "./scripts/biome-plugins/async-callback.grit",
+    {
+      "path": "./scripts/biome-plugins/floating-story-promise.grit",
+      "includes": ["**/*.stories.tsx"]
+    }
+  ],
   "linter": {
     "rules": {
       "preset": "recommended",
