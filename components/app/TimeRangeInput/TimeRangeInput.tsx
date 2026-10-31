@@ -188,6 +188,7 @@ function TimeField({ field, value, invalid, describedBy, onPick }: TimeFieldProp
         ref={list}
         id={listId}
         popover="auto"
+        // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a styled native list is the listbox, and the popover needs one element.
         role="listbox"
         tabIndex={0}
         aria-label={label}
@@ -198,9 +199,12 @@ function TimeField({ field, value, invalid, describedBy, onPick }: TimeFieldProp
         onKeyDown={handleListKeyDown}
       >
         {SLOTS.map((minutes) => (
+          // biome-ignore lint/a11y/useFocusableInteractive: focus stays on the list, which points here with aria-activedescendant.
+          // biome-ignore lint/a11y/useKeyWithClickEvents: the list handles the keys for its options.
           <li
             key={minutes}
             id={optionId(minutes)}
+            // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: an option of the listbox above.
             role="option"
             aria-selected={minutes === value}
             className={[

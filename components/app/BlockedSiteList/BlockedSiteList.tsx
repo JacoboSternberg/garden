@@ -220,6 +220,7 @@ export function BlockedSiteList({
     }
   }, [sites]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: optionsButtonId only depends on listId, which never changes.
   useEffect(() => {
     if (focusRequest === null || focusRequest === answeredRequest.current) return;
     const target = document.getElementById(optionsButtonId(focusRequest.hostname));
@@ -227,8 +228,6 @@ export function BlockedSiteList({
       target.focus();
       answeredRequest.current = focusRequest;
     }
-    // optionsButtonId only depends on listId, which never changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusRequest, sites]);
 
   function focusNeighborOf(hostname: string) {

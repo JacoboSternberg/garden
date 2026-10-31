@@ -75,6 +75,7 @@ export function OptionsMenu({ label, options, onClose, autoFocus = false }: Opti
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const items = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    // biome-ignore lint/complexity/useIndexOf: activeElement is an Element or null, which indexOf on HTMLElement[] rejects.
     const current = items.findIndex((item) => item === document.activeElement);
     const focus = (index: number) => {
       event.preventDefault();

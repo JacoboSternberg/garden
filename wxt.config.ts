@@ -3,7 +3,7 @@ import { defineConfig } from 'wxt';
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   // React is used only by the extension's own pages (popup, blocked).
-  // Background and content scripts stay framework-free; see eslint.config.js.
+  // Background and content scripts stay framework-free; see biome.jsonc.
   modules: ['@wxt-dev/module-react'],
   // WXT auto-imports the exports of files directly in components/,
   // composables/, hooks/ and utils/. Components live in folders below it, so
