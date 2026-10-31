@@ -1,0 +1,100 @@
+/* A dialog over the popup, from the "Set a schedule" boards (2b and 4b) of the
+   BlockedSiteList options design canvas. Sizes are in rem; the comments give
+   the design's px values.
+
+   The dialog element holds only the placement and the fade. The surface inside
+   fills it exactly, so a click on the dialog itself can only be on the scrim. */
+.modal {
+  /* 72px from the top. 348px wide leaves 16px either side of the 380px popup;
+     anywhere wider it stays that size and centers. */
+  box-sizing: border-box;
+  width: min(100% - 2 * var(--space-4), 21.75rem);
+  max-width: none;
+  max-height: calc(100% - 4.5rem - var(--space-4));
+  margin: 4.5rem auto auto;
+  padding: 0;
+  overflow: visible;
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+}
+
+.modal[open] {
+  display: flex;
+  opacity: 1;
+}
+
+@starting-style {
+  .modal[open] {
+    opacity: 0;
+  }
+}
+
+.modal::backdrop {
+  background: var(--bg-scrim);
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+}
+
+.modal[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .modal[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* 20px padding, 14px corners, a 1px subtle edge; the spacing between its
+   sections comes from Stack, in Modal.tsx. */
+.modal__surface {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-overlay);
+}
+
+.modal__description {
+  color: var(--text-secondary);
+}
+
+/* Content too tall for the popup scrolls here, under a header and actions that
+   stay put. Scrolling clips whatever leaves the box, so it keeps --space-1 all
+   round for the focus rings (2px, 2px out) of the controls at its edge, and the
+   negative margin keeps them in line with the rest of the surface. */
+.modal__body {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Browsers let Tab reach a box that scrolls, so it gets Garden's ring. */
+.modal__body:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* Under reduced motion it appears and goes at once. */
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .modal::backdrop {
+    transition: none;
+  }
+}
