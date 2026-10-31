@@ -1,4 +1,4 @@
-# Garden: context for Claude
+# Garden: context for agents
 
 Garden is a zen-inspired website blocker for Chrome and Firefox (Safari later). Personal project by Jacobo Sternberg.
 
