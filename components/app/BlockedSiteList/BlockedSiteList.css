@@ -1,7 +1,8 @@
 /* The garden's sites: a plain list that scrolls in the space its parent gives
-   it, with a --border-subtle line between rows. */
+   it, with a --border-subtle line between rows. It is only as tall as its rows,
+   so whatever follows it in the column can take the rest. */
 .blocked-site-list {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
 }
 
