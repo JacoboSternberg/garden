@@ -179,7 +179,7 @@ export function buildTokens(root: string, outDir: string, meta: object): TokensR
     technical: 'Technical',
   };
   const groups = new Map<string, TypeStyle[]>();
-  for (const [, name = '', body = ''] of read('components/Text/Text.css').matchAll(
+  for (const [, name = '', body = ''] of read('components/base/Text/Text.css').matchAll(
     /\.text--([\w-]+) \{([^}]*)\}/g,
   )) {
     const property = (prop: string) => new RegExp(`${prop}:\\s*([^;]+);`).exec(body)?.[1];

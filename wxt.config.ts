@@ -6,7 +6,7 @@ export default defineConfig({
   // Background and content scripts stay framework-free; see eslint.config.js.
   modules: ['@wxt-dev/module-react'],
   // WXT auto-imports the exports of files directly in components/,
-  // composables/, hooks/ and utils/. Components live in their own folders, so
+  // composables/, hooks/ and utils/. Components live in folders below it, so
   // they're imported explicitly. Stories are for Storybook only: if a story file
   // ever sits in a scanned folder, its exports would become globals, and stories
   // sharing a name (e.g. `Empty`) would collide.

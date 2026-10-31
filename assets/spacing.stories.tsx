@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { Stack } from '@/components/Stack';
-import { Text } from '@/components/Text';
-import { spaceTokens } from '@/components/Box';
+import { Stack } from '@/components/base/Stack';
+import { Text } from '@/components/base/Text';
+import { spaceTokens } from '@/components/base/Box';
 import spacingCss from './spacing.css?raw';
 
 // A reference sheet for spacing.css. Values and notes are read from the

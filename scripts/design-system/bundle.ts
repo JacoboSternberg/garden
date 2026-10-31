@@ -76,6 +76,7 @@ export async function buildBundles(
   root: string,
   buildDir: string,
   stories: Record<string, string[]>,
+  folders: Record<string, string>,
 ): Promise<Bundles> {
   const components = Object.keys(stories);
   mkdirSync(buildDir, { recursive: true });
@@ -90,8 +91,8 @@ export async function buildBundles(
     [
       `import { createPreview } from '@/scripts/design-system/runtime/preview';`,
       ...components.flatMap((name) => [
-        `import { ${name} } from '@/components/${name}';`,
-        `import * as ${name}Stories from '@/components/${name}/${name}.stories';`,
+        `import { ${name} } from '@/${folders[name] ?? ''}';`,
+        `import * as ${name}Stories from '@/${folders[name] ?? ''}/${name}.stories';`,
       ]),
       `export { ${components.join(', ')} };`,
       `export const mountPreview = createPreview({`,

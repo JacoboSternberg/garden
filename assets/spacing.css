@@ -5,7 +5,7 @@
    --space-0_5 for tight pairs such as a label and its description, and
    --space-1_5 between a field and its label and helper line.
 
-   Components take a step as `$4` (see components/Box/spacing.ts); stylesheets
+   Components take a step as `$4` (see components/base/Box/spacing.ts); stylesheets
    read the custom properties directly. The Foundations/Spacing story checks
    that this file and the component list hold the same steps. */
 :root {

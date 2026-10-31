@@ -31,8 +31,13 @@ const cell = (text: string) => text.replace(/\|/g, '\\|').replace(/\n+/g, ' ');
 
 export type ComponentDocs = { readme: string; declaration: string };
 
-export function documentComponent(root: string, name: string, storyNames: string[]): ComponentDocs {
-  const file = `components/${name}/${name}.tsx`;
+export function documentComponent(
+  root: string,
+  folder: string,
+  name: string,
+  storyNames: string[],
+): ComponentDocs {
+  const file = `${folder}/${name}.tsx`;
   const doc: ComponentDoc | undefined = parser
     .parse(join(root, file))
     .find((d) => d.displayName === name);

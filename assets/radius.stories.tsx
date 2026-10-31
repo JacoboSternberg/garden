@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { Stack } from '@/components/Stack';
-import { Text } from '@/components/Text';
+import { Stack } from '@/components/base/Stack';
+import { Text } from '@/components/base/Text';
 import radiusCss from './radius.css?raw';
 
 // A reference sheet for radius.css. Values and notes are read from the
