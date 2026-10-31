@@ -1,5 +1,5 @@
-import { Stack } from '@/components/Stack';
-import { Text } from '@/components/Text';
+import { Stack } from '@/components/base/Stack';
+import { Text } from '@/components/base/Text';
 
 // TODO: this is a plain placeholder; the real garden screen comes with the Basil milestone.
 export function App() {

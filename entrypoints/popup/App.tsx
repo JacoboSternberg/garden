@@ -1,11 +1,11 @@
 import { startTransition, useEffect, useState } from 'react';
-import { Logo } from '@/components/Logo';
-import { RestingCard } from '@/components/RestingCard';
-import { Stack } from '@/components/Stack';
-import { Text } from '@/components/Text';
-import { AddSiteForm } from '@/components/AddSiteForm';
-import { BlockedSiteList } from '@/components/BlockedSiteList';
-import { ScheduleModal } from '@/components/ScheduleModal';
+import { Logo } from '@/components/base/Logo';
+import { RestingCard } from '@/components/app/RestingCard';
+import { Stack } from '@/components/base/Stack';
+import { Text } from '@/components/base/Text';
+import { AddSiteForm } from '@/components/app/AddSiteForm';
+import { BlockedSiteList } from '@/components/app/BlockedSiteList';
+import { ScheduleModal } from '@/components/app/ScheduleModal';
 import { addSite, removeSite, restoreSite, setSiteEnabled, setSiteSchedule } from '@/lib/blocklist';
 import type { BlockedSite } from '@/lib/blocklist';
 import type { TimeRange } from '@/lib/time';

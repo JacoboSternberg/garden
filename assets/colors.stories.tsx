@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect } from 'storybook/test';
-import { Text } from '@/components/Text';
+import { Text } from '@/components/base/Text';
 import colorsCss from './colors.css?raw';
 
 // A reference sheet for the values in colors.css. Hex labels are read from the

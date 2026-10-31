@@ -58,7 +58,7 @@ function copy(from: string, to: string): void {
 
 /** A component's story exports, in source order. */
 function storyExports(name: string): string[] {
-  const source = readFileSync(join(root, `components/${name}/${name}.stories.tsx`), 'utf8');
+  const source = readFileSync(join(root, folders[name] ?? '', `${name}.stories.tsx`), 'utf8');
   return [...source.matchAll(/^export const (\w+)/gm)].map(([, story = '']) => story);
 }
 
@@ -68,10 +68,27 @@ const storyName = (exportName: string) => exportName.replace(/([a-z0-9])([A-Z])/
 rmSync(projectDir, { recursive: true, force: true });
 mkdirSync(join(projectDir, 'fonts'), { recursive: true });
 
-const components = readdirSync(join(root, 'components'))
-  .filter((name) => statSync(join(root, 'components', name)).isDirectory())
-  .filter((name) => !excluded.has(name))
-  .sort((a, b) => Number(primitives.includes(b)) - Number(primitives.includes(a)));
+// Each component's source folder. Published paths stay flat, components/<Name>/,
+// so where a component sits in the repo doesn't move it in the artifact.
+const folders: Record<string, string> = {};
+const appComponents = new Set<string>();
+for (const directory of ['base', 'app']) {
+  for (const name of readdirSync(join(root, 'components', directory))) {
+    const folder = `components/${directory}/${name}`;
+    if (!statSync(join(root, folder)).isDirectory() || excluded.has(name)) continue;
+    folders[name] = folder;
+    if (directory === 'app') appComponents.add(name);
+  }
+}
+
+/** A component's group, as in Storybook's sidebar. */
+const groupOf = (name: string) =>
+  primitives.includes(name) ? 'Primitives' : appComponents.has(name) ? 'App' : 'Base';
+const groupOrder = ['Primitives', 'Base', 'App'];
+
+const components = Object.keys(folders)
+  .sort()
+  .sort((a, b) => groupOrder.indexOf(groupOf(a)) - groupOrder.indexOf(groupOf(b)));
 
 // Tokens, fonts and logos. The commit goes in garden-sync.json, not here, so
 // tokens.json only changes when a token does.
@@ -86,11 +103,11 @@ const meta = {
       'assets/radius.css',
       'assets/fonts.css',
     ],
-    type: ['components/Text/Text.css'],
+    type: ['components/base/Text/Text.css'],
     fonts: ['@fontsource-variable/* (latin subset)'],
     assets: ['assets/logo/'],
   },
-  components: Object.fromEntries(components.map((c) => [c, `components/${c}/${c}.tsx`])),
+  components: Object.fromEntries(components.map((c) => [c, `${folders[c] ?? ''}/${c}.tsx`])),
 };
 const { tokens, css: tokensCss, extrasCss, skipped } = buildTokens(root, projectDir, meta);
 write('tokens.json', `${JSON.stringify(tokens, null, 2)}\n`);
@@ -103,7 +120,7 @@ copy('scripts/design-system/logos.md', 'assets/Logos/README.md');
 
 // The bundle, React and the stylesheet.
 const stories = Object.fromEntries(components.map((name) => [name, storyExports(name)]));
-const bundles = await buildBundles(root, join(outDir, 'build'), stories);
+const bundles = await buildBundles(root, join(outDir, 'build'), stories, folders);
 const header = { format: 4, namespace: 'Garden', components: components.map((name) => ({ name })) };
 write('components/bundle.js', `/* @ds-bundle: ${JSON.stringify(header)} */\n${bundles.bundle.js}`);
 // Vite leaves a marker comment at the end of the library's CSS.
@@ -115,16 +132,16 @@ write('components/lib/react-dom.js', bundles.reactDom);
 // Each component's guidelines, types and preview.
 const declarations: string[] = [
   '// Garden components: generated documentation of their props, not the source types.',
-  '// The source is components/<Name>/<Name>.tsx in JacoboSternberg/garden.',
+  '// The source is components/base/ and components/app/ in JacoboSternberg/garden.',
   "import type { ReactNode } from 'react';",
   '',
 ];
 for (const name of components) {
   const names = (stories[name] ?? []).map(storyName);
-  const docs = documentComponent(root, name, names);
+  const docs = documentComponent(root, folders[name] ?? '', name, names);
   write(`components/${name}/README.md`, docs.readme);
   declarations.push(docs.declaration);
-  const group = primitives.includes(name) ? 'Primitives' : 'Components';
+  const group = groupOf(name);
   const height = Math.min(4000, 96 + names.length * 160);
   write(
     `components/${name}/preview.html`,

@@ -6,8 +6,9 @@ import { mergeConfig } from 'vite';
 const root = decodeURIComponent(new URL('..', import.meta.url).pathname);
 
 // The building blocks the other components are made from: their folders in
-// components/ are listed in Storybook under Primitives/, the rest under Components/.
-// The Design System build (scripts/design-system/) groups its cards the same way.
+// components/base/ are listed in Storybook under Primitives/, the rest of base/ under
+// Base/ and everything in components/app/ under App/. The Design System build
+// (scripts/design-system/) groups its cards the same way.
 export const primitives = ['Box', 'Icon', 'Stack', 'Text'];
 
 // Every folder except the primitives. A plain !(Box|…|Text) would also drop
@@ -16,21 +17,26 @@ export const primitives = ['Box', 'Icon', 'Stack', 'Text'];
 const notPrimitives = `@(!(${primitives.join('|')})|${primitives.map((name) => `${name}?*`).join('|')})`;
 
 const config: StorybookConfig = {
-  // Stories sit next to their component: components/Foo/Foo.tsx + components/Foo/Foo.stories.tsx,
-  // titled from that path under their group (Components/Foo or Primitives/Foo), so they need no
-  // `title`; a new component lands in Components/. Design tokens get reference stories next to
-  // their stylesheet in assets/, titled Foundations/…. The sidebar follows this order.
+  // Stories sit next to their component: components/app/Foo/Foo.tsx + Foo.stories.tsx in the
+  // same folder, titled from that path under their group (App/Foo, Base/Foo or Primitives/Foo),
+  // so they need no `title`. Design tokens get reference stories next to their stylesheet in
+  // assets/, titled Foundations/…. The sidebar follows this order.
   stories: [
     '../assets/**/*.stories.tsx',
     {
-      directory: '../components',
+      directory: '../components/base',
       files: `@(${primitives.join('|')})/*.stories.tsx`,
       titlePrefix: 'Primitives',
     },
     {
-      directory: '../components',
+      directory: '../components/base',
       files: `${notPrimitives}/*.stories.tsx`,
-      titlePrefix: 'Components',
+      titlePrefix: 'Base',
+    },
+    {
+      directory: '../components/app',
+      files: '*/*.stories.tsx',
+      titlePrefix: 'App',
     },
   ],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],

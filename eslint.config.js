@@ -89,6 +89,25 @@ export default defineConfig([
     },
   },
 
+  // Base components know nothing about the app, so they can't reach into it.
+  {
+    files: ['components/base/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^|/)(components/)?app(/|$)',
+              message:
+                'components/base/ is agnostic to the app. Move this to components/app/, or pass it in as a prop.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // Node scripts (pnpm design:build) report what they did on the console.
   {
     files: ['scripts/**'],
