@@ -2,7 +2,9 @@ import { startTransition, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { Button } from '@/components/base/Button';
+import { Icon } from '@/components/base/Icon';
 import { Stack } from '@/components/base/Stack';
+import { ToastStack, useToasts } from '@/components/base/ToastStack';
 import { ScheduleModal } from '@/components/app/ScheduleModal';
 import { addSite, removeSite, restoreSite, setSiteSchedule } from '@/lib/blocklist';
 import type { BlockedSite } from '@/lib/blocklist';
@@ -22,7 +24,6 @@ const meta = {
     onRemove: fn(),
     onSchedule: fn(),
     onClearSchedule: fn(),
-    onUndo: fn(),
   },
   parameters: { canvas: { maxWidth: '23.75rem' } },
 } satisfies Meta<typeof BlockedSiteList>;
@@ -80,10 +81,12 @@ export const Scrolls: Story = {
 function Controlled({ initialSites = meta.args.sites }: { initialSites?: BlockedSite[] }) {
   const [sites, setSites] = useState(initialSites);
   const [scheduling, setScheduling] = useState<BlockedSite | null>(null);
-  // As the popup does: the site just removed and where it stood, until the next change.
-  const [removed, setRemoved] = useState<{ site: BlockedSite; index: number } | null>(null);
+  // As the popup does: a toast with an Undo for each removal, and focus back on
+  // the site once it has returned.
+  const { toasts, show, remove } = useToasts();
+  const [restored, setRestored] = useState<{ hostname: string } | null>(null);
   return (
-    <>
+    <div style={{ position: 'relative', minHeight: '37.5rem' }}>
       <BlockedSiteList
         sites={sites}
         onSchedule={(hostname) => {
@@ -93,7 +96,6 @@ function Controlled({ initialSites = meta.args.sites }: { initialSites?: Blocked
           setSites(setSiteSchedule(sites, hostname, undefined));
         }}
         onToggle={(hostname, enabled) => {
-          setRemoved(null);
           setSites((current) =>
             current.map((site) => (site.hostname === hostname ? { ...site, enabled } : site)),
           );
@@ -104,17 +106,29 @@ function Controlled({ initialSites = meta.args.sites }: { initialSites?: Blocked
           if (site === undefined) return;
           startTransition(() => {
             setSites(removeSite(sites, hostname));
-            setRemoved({ site, index });
+            show({
+              id: `removed:${hostname}`,
+              message: `${hostname} was removed from your garden.`,
+              icon: <Icon name="check" />,
+              duration: 60 * 1000,
+              action: (
+                <Button
+                  variant="link"
+                  size="compact"
+                  onClick={() => {
+                    startTransition(() => {
+                      setSites((current) => restoreSite(current, site, index));
+                      setRestored({ hostname });
+                    });
+                  }}
+                >
+                  Undo
+                </Button>
+              ),
+            });
           });
         }}
-        removed={removed?.site.hostname}
-        onUndo={() => {
-          if (removed === null) return;
-          startTransition(() => {
-            setSites(restoreSite(sites, removed.site, removed.index));
-            setRemoved(null);
-          });
-        }}
+        focusRequest={restored}
       />
       {scheduling !== null && (
         <ScheduleModal
@@ -129,7 +143,8 @@ function Controlled({ initialSites = meta.args.sites }: { initialSites?: Blocked
           }}
         />
       )}
-    </>
+      <ToastStack toasts={toasts} onDismiss={remove} />
+    </div>
   );
 }
 
@@ -358,50 +373,65 @@ export const Remove: Story = {
   },
 };
 
-/** After a removal: a calm banner above the list says so, and its Undo calls onUndo. */
-export const AfterRemove: Story = {
-  args: {
-    sites: meta.args.sites.filter((site) => site.hostname !== 'news.site'),
-    removed: 'news.site',
-  },
-  play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getByRole('status')).toHaveTextContent(
-      'news.site was removed from your garden.',
-    );
-    await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
-    await expect(args.onUndo).toHaveBeenCalledOnce();
-  },
-};
-
-/** The banner on the dark tokens. */
-export const AfterRemoveDark: Story = { ...AfterRemove, globals: { theme: 'dark' } };
-
 /**
- * Holds the list itself: removing a site shows the banner with focus on its
- * Undo, and Undo puts the site back where it was, as it was, with focus on
- * its options button again.
+ * Holds the list itself: removing a site shows a toast and moves focus to the
+ * next row, or the previous one at the end of the list, and Undo puts the site
+ * back where it was, as it was, with focus on its options button again.
  */
 export const RemoveAndUndo: Story = {
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Options for video.site' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Options for news.site' }));
     await userEvent.click(canvas.getByRole('menuitem', { name: 'Remove site' }));
 
-    await waitFor(() => expect(canvas.queryByRole('switch', { name: 'video.site' })).toBeNull());
+    await waitFor(() => expect(canvas.queryByRole('switch', { name: 'news.site' })).toBeNull());
     await expect(canvas.getByRole('status')).toHaveTextContent(
-      'video.site was removed from your garden.',
+      'news.site was removed from your garden.',
     );
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Undo' })).toHaveFocus());
-
-    await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(canvas.queryByRole('status')).toBeNull());
-    const switches = canvas.getAllByRole('switch');
-    await expect(switches).toHaveLength(3);
-    await expect(switches[2]).toHaveAccessibleName('video.site');
-    await expect(switches[2]).toHaveAttribute('aria-checked', 'false');
     await waitFor(() =>
       expect(canvas.getByRole('button', { name: 'Options for video.site' })).toHaveFocus(),
     );
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull());
+    const switches = canvas.getAllByRole('switch');
+    await expect(switches).toHaveLength(3);
+    await expect(switches[1]).toHaveAccessibleName('news.site');
+    await expect(switches[1]).toHaveAttribute('aria-checked', 'true');
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Options for news.site' })).toHaveFocus(),
+    );
+  },
+};
+
+/** The last row's neighbor is the one before it. */
+export const RemoveLastRow: Story = {
+  render: () => <Controlled />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Options for video.site' }));
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Remove site' }));
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Options for news.site' })).toHaveFocus(),
+    );
+  },
+};
+
+/** Each removal keeps its own Undo, which brings back its own site. */
+export const RemoveThreeUndoEach: Story = {
+  render: () => <Controlled />,
+  play: async ({ canvas, userEvent }) => {
+    for (const hostname of ['social.site', 'news.site', 'video.site']) {
+      await userEvent.click(canvas.getByRole('button', { name: `Options for ${hostname}` }));
+      await userEvent.click(canvas.getByRole('menuitem', { name: 'Remove site' }));
+      await waitFor(() => expect(canvas.queryByRole('switch', { name: hostname })).toBeNull());
+    }
+    await expect(canvas.getAllByRole('button', { name: 'Undo' })).toHaveLength(3);
+
+    const undos = canvas.getAllByRole('button', { name: 'Undo' });
+    await userEvent.click(undos[1] as HTMLElement);
+    await waitFor(() => expect(canvas.getByRole('switch', { name: 'news.site' })).toBeVisible());
+    await expect(canvas.getAllByRole('switch')).toHaveLength(1);
+    await waitFor(() => expect(canvas.getAllByRole('button', { name: 'Undo' })).toHaveLength(2));
   },
 };
 

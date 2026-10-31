@@ -1,6 +1,5 @@
-/* The garden's sites: a banner after a removal, then a plain list that
-   scrolls in the space its parent gives it, with a --border-subtle line
-   between rows. */
+/* The garden's sites: a plain list that scrolls in the space its parent gives
+   it, with a --border-subtle line between rows. */
 .blocked-site-list {
   flex: 1 1 auto;
   min-height: 0;
@@ -71,7 +70,7 @@
 
 /* View transitions, for changes made inside startTransition: rows that move
    glide to their new place, a new row fades and rises in, and a removed row
-   and the banner fade. Only with motion; under reduced motion the browser's
+   fades. Only with motion; under reduced motion the browser's
    default for these is stilled too, so they take their new places at once. */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(.blocked-site-row) {
@@ -94,10 +93,7 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(.blocked-site-row),
   ::view-transition-old(.blocked-site-row),
-  ::view-transition-new(.blocked-site-row),
-  ::view-transition-group(.blocked-site-banner),
-  ::view-transition-old(.blocked-site-banner),
-  ::view-transition-new(.blocked-site-banner) {
+  ::view-transition-new(.blocked-site-row) {
     animation: none;
   }
 }

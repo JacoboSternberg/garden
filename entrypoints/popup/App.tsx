@@ -1,4 +1,6 @@
 import { startTransition, useEffect, useState } from 'react';
+import { Button } from '@/components/base/Button';
+import { Icon } from '@/components/base/Icon';
 import { Logo } from '@/components/base/Logo';
 import { RestingCard } from '@/components/app/RestingCard';
 import { Stack } from '@/components/base/Stack';
@@ -13,15 +15,16 @@ import type { TimeRange } from '@/lib/time';
 import { blockedSites } from '@/lib/storage';
 import { gardenState } from './gardenState';
 
+const addSiteInputId = 'add-site-input';
+
 export function App() {
   // null until storage has been read, so the empty state doesn't flash.
   const [sites, setSites] = useState<BlockedSite[] | null>(null);
-  // The site just removed and where it stood, for the list's Undo. Kept until
-  // the next change; it goes when the popup closes.
-  const [removed, setRemoved] = useState<{ site: BlockedSite; index: number } | null>(null);
+  // The site an Undo just put back, whose options button should take focus.
+  const [restored, setRestored] = useState<{ hostname: string } | null>(null);
   // The site whose schedule is being set or edited, while the modal is up.
   const [scheduling, setScheduling] = useState<string | null>(null);
-  const { toasts, remove } = useToasts();
+  const { toasts, show, remove } = useToasts();
 
   useEffect(() => {
     let active = true;
@@ -64,13 +67,11 @@ export function App() {
           return `${result.hostname ?? 'That site'} is already in your garden`;
       }
     }
-    clearRemoved();
     await blockedSites.setValue(result.sites);
     return null;
   }
 
   async function handleToggle(hostname: string, enabled: boolean) {
-    clearRemoved();
     await blockedSites.setValue(setSiteEnabled(await blockedSites.getValue(), hostname, enabled));
   }
 
@@ -78,7 +79,6 @@ export function App() {
   // the site on. The modal closes at once; the list follows from storage.
   async function handleSaveSchedule(hostname: string, schedule: TimeRange) {
     setScheduling(null);
-    clearRemoved();
     const current = await blockedSites.getValue();
     await blockedSites.setValue(
       setSiteEnabled(setSiteSchedule(current, hostname, schedule), hostname, true),
@@ -86,15 +86,16 @@ export function App() {
   }
 
   async function handleClearSchedule(hostname: string) {
-    clearRemoved();
     await blockedSites.setValue(
       setSiteSchedule(await blockedSites.getValue(), hostname, undefined),
     );
   }
 
-  // Removing and undoing update the list here first, in one transition with
-  // the banner, so the row and the banner animate together; storage then
-  // catches up with the same list.
+  // Removing and undoing update the list here first, in one transition, so the
+  // rows glide as the toast appears; storage then catches up with the same
+  // list. Each toast's Undo keeps its own site, and stays good until the toast
+  // goes, whatever changes meanwhile: restoreSite ignores a site that's back
+  // already and clamps the index.
   async function handleRemove(hostname: string) {
     const current = await blockedSites.getValue();
     const index = current.findIndex((site) => site.hostname === hostname);
@@ -103,27 +104,37 @@ export function App() {
     const next = removeSite(current, hostname);
     startTransition(() => {
       setSites(next);
-      setRemoved({ site, index });
+      show({
+        id: `removed:${hostname}`,
+        message: `${hostname} was removed from your garden.`,
+        icon: <Icon name="check" />,
+        action: (
+          <Button
+            variant="link"
+            size="compact"
+            onClick={() => {
+              handleUndo(site, index).catch((error: unknown) => {
+                console.error('Garden: could not put the site back', error);
+              });
+            }}
+          >
+            Undo
+          </Button>
+        ),
+      });
     });
+    // The list moves focus to a neighboring row; with none left, it comes here.
+    if (next.length === 0) document.getElementById(addSiteInputId)?.focus();
     await blockedSites.setValue(next);
   }
 
-  async function handleUndo() {
-    if (removed === null) return;
-    const next = restoreSite(await blockedSites.getValue(), removed.site, removed.index);
+  async function handleUndo(site: BlockedSite, index: number) {
+    const next = restoreSite(await blockedSites.getValue(), site, index);
     startTransition(() => {
       setSites(next);
-      setRemoved(null);
+      setRestored({ hostname: site.hostname });
     });
     await blockedSites.setValue(next);
-  }
-
-  function clearRemoved() {
-    if (removed !== null) {
-      startTransition(() => {
-        setRemoved(null);
-      });
-    }
   }
 
   const state = gardenState(sites ?? []);
@@ -144,7 +155,7 @@ export function App() {
       {sites !== null && (
         <Stack gap="$5" p-x="$5" p-t="$4" p-b="$5" style={{ flex: '1 1 auto', minHeight: 0 }}>
           <RestingCard title={state.title}>{state.line}</RestingCard>
-          <AddSiteForm onAdd={handleAdd} />
+          <AddSiteForm onAdd={handleAdd} inputId={addSiteInputId} />
           {/* Mounted even while empty: React doesn't animate a row in when the
               list around it mounts in the same update. */}
           <Stack as="section" gap="$1" style={{ flex: '1 1 auto', minHeight: 0 }}>
@@ -169,12 +180,7 @@ export function App() {
                   console.error('Garden: could not remove the schedule', error);
                 });
               }}
-              removed={removed?.site.hostname}
-              onUndo={() => {
-                handleUndo().catch((error: unknown) => {
-                  console.error('Garden: could not put the site back', error);
-                });
-              }}
+              focusRequest={restored}
             />
           </Stack>
         </Stack>

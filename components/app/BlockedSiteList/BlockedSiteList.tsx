@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState, ViewTransition } from 'react';
 import type { ReactNode, ToggleEvent } from 'react';
-import { Banner } from '@/components/base/Banner';
 import { Button } from '@/components/base/Button';
 import { Icon } from '@/components/base/Icon';
 import { OptionsMenu } from '@/components/base/OptionsMenu';
@@ -22,12 +21,10 @@ interface BlockedSiteListProps {
   /** Called with the site whose schedule should be removed, from its options menu. */
   onClearSchedule: (hostname: string) => void;
   /**
-   * The hostname of the site just removed. A calm banner above the list says
-   * so, with an Undo. The holder clears it after the next change.
+   * Asks for focus on this site's options button, e.g. after an Undo has put it
+   * back. A new object asks again; each is honored once, as soon as the row exists.
    */
-  removed?: string | null;
-  /** Called by the banner's Undo, to put the removed site back. */
-  onUndo?: () => void;
+  focusRequest?: { hostname: string } | null;
 }
 
 interface SiteRowProps {
@@ -192,7 +189,7 @@ function SiteRow({
  * The sites in the garden, one row each with a switch (on is resting, off is
  * open for now) and an options button whose menu can set, edit or remove its
  * schedule and remove the site. Rows are divided by a --border-subtle line. The list scrolls inside the space it
- * is given. After a removal, a calm banner above the list offers an Undo.
+ * is given. When a row goes, focus moves to its neighbor's options button.
  *
  * Each row is a `<ViewTransition>`, so when the list changes inside a
  * `startTransition` a new row fades and rises in, a removed one fades out,
@@ -205,16 +202,14 @@ export function BlockedSiteList({
   onRemove,
   onSchedule,
   onClearSchedule,
-  removed = null,
-  onUndo,
+  focusRequest = null,
 }: BlockedSiteListProps) {
   const listId = useId();
-  const undoId = `${listId}-undo`;
   const optionsButtonId = (hostname: string) => `${listId}-options-${hostname}`;
-  // Where focus should land once the list catches up: on the banner's Undo
-  // after a removal, and back on the site's options button after an Undo.
-  // Its own row is gone, or the Undo is.
+  // Where focus should land once the list catches up: on a neighbor's options
+  // button after a removal, as the row that had it is gone.
   const pendingFocus = useRef<string | null>(null);
+  const answeredRequest = useRef<{ hostname: string } | null>(null);
 
   useEffect(() => {
     if (pendingFocus.current === null) return;
@@ -223,34 +218,27 @@ export function BlockedSiteList({
       target.focus();
       pendingFocus.current = null;
     }
-  }, [sites, removed]);
+  }, [sites]);
+
+  useEffect(() => {
+    if (focusRequest === null || focusRequest === answeredRequest.current) return;
+    const target = document.getElementById(optionsButtonId(focusRequest.hostname));
+    if (target !== null) {
+      target.focus();
+      answeredRequest.current = focusRequest;
+    }
+    // optionsButtonId only depends on listId, which never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusRequest, sites]);
+
+  function focusNeighborOf(hostname: string) {
+    const index = sites.findIndex((site) => site.hostname === hostname);
+    const neighbor = sites[index + 1] ?? sites[index - 1];
+    pendingFocus.current = neighbor === undefined ? null : optionsButtonId(neighbor.hostname);
+  }
 
   return (
-    <Stack gap="$3" className="blocked-site-list">
-      {removed !== null && (
-        <ViewTransition default="blocked-site-banner">
-          <Banner
-            tone="calm"
-            action={
-              onUndo === undefined ? undefined : (
-                <Button
-                  id={undoId}
-                  variant="link"
-                  size="compact"
-                  onClick={() => {
-                    pendingFocus.current = optionsButtonId(removed);
-                    onUndo();
-                  }}
-                >
-                  Undo
-                </Button>
-              )
-            }
-          >
-            {removed} was removed from your garden.
-          </Banner>
-        </ViewTransition>
-      )}
+    <Stack className="blocked-site-list">
       <Stack as="ul" p-y="$0" p-x="$1" m-y="$0" className="blocked-site-list__sites">
         {sites.map((site) => (
           <ViewTransition
@@ -266,7 +254,7 @@ export function BlockedSiteList({
               onSchedule={onSchedule}
               onClearSchedule={onClearSchedule}
               onRemove={(hostname) => {
-                if (onUndo !== undefined) pendingFocus.current = undoId;
+                focusNeighborOf(hostname);
                 onRemove(hostname);
               }}
             />
