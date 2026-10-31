@@ -5,8 +5,10 @@ import { Stack } from '@/components/Stack';
 import { Text } from '@/components/Text';
 import { AddSiteForm } from '@/components/AddSiteForm';
 import { BlockedSiteList } from '@/components/BlockedSiteList';
-import { addSite, removeSite, restoreSite, setSiteEnabled } from '@/lib/blocklist';
+import { ScheduleModal } from '@/components/ScheduleModal';
+import { addSite, removeSite, restoreSite, setSiteEnabled, setSiteSchedule } from '@/lib/blocklist';
 import type { BlockedSite } from '@/lib/blocklist';
+import type { TimeRange } from '@/lib/time';
 import { blockedSites } from '@/lib/storage';
 import { gardenState } from './gardenState';
 
@@ -16,6 +18,8 @@ export function App() {
   // The site just removed and where it stood, for the list's Undo. Kept until
   // the next change; it goes when the popup closes.
   const [removed, setRemoved] = useState<{ site: BlockedSite; index: number } | null>(null);
+  // The site whose schedule is being set or edited, while the modal is up.
+  const [scheduling, setScheduling] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -68,6 +72,24 @@ export function App() {
     await blockedSites.setValue(setSiteEnabled(await blockedSites.getValue(), hostname, enabled));
   }
 
+  // A schedule only means something on a site that rests, so saving one switches
+  // the site on. The modal closes at once; the list follows from storage.
+  async function handleSaveSchedule(hostname: string, schedule: TimeRange) {
+    setScheduling(null);
+    clearRemoved();
+    const current = await blockedSites.getValue();
+    await blockedSites.setValue(
+      setSiteEnabled(setSiteSchedule(current, hostname, schedule), hostname, true),
+    );
+  }
+
+  async function handleClearSchedule(hostname: string) {
+    clearRemoved();
+    await blockedSites.setValue(
+      setSiteSchedule(await blockedSites.getValue(), hostname, undefined),
+    );
+  }
+
   // Removing and undoing update the list here first, in one transition with
   // the banner, so the row and the banner animate together; storage then
   // catches up with the same list.
@@ -103,6 +125,7 @@ export function App() {
   }
 
   const state = gardenState(sites ?? []);
+  const scheduledSite = sites?.find((site) => site.hostname === scheduling);
 
   return (
     // A fixed height, the browser's limit for popups: a popup that resized with
@@ -137,6 +160,12 @@ export function App() {
                   console.error('Garden: could not remove the site', error);
                 });
               }}
+              onSchedule={setScheduling}
+              onClearSchedule={(hostname) => {
+                handleClearSchedule(hostname).catch((error: unknown) => {
+                  console.error('Garden: could not remove the schedule', error);
+                });
+              }}
               removed={removed?.site.hostname}
               onUndo={() => {
                 handleUndo().catch((error: unknown) => {
@@ -146,6 +175,20 @@ export function App() {
             />
           </Stack>
         </Stack>
+      )}
+      {scheduledSite !== undefined && (
+        <ScheduleModal
+          hostname={scheduledSite.hostname}
+          schedule={scheduledSite.schedule}
+          onSave={(schedule) => {
+            handleSaveSchedule(scheduledSite.hostname, schedule).catch((error: unknown) => {
+              console.error('Garden: could not save the schedule', error);
+            });
+          }}
+          onClose={() => {
+            setScheduling(null);
+          }}
+        />
       )}
     </Stack>
   );

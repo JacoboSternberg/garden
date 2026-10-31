@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { ReactNode } from 'react';
 import { Stack } from '@/components/Stack';
 import { Switch } from '@/components/Switch';
 import type { SwitchProps } from '@/components/Switch';
@@ -9,7 +10,7 @@ export type SwitchRowProps = Omit<SwitchProps, 'aria-label' | 'aria-labelledby'>
   /** The setting's name. Always visible: it names the switch for screen readers too. */
   label: string;
   /** A line under the label saying what the setting does. */
-  description?: string;
+  description?: ReactNode;
 };
 
 /**

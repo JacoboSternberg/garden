@@ -1,3 +1,4 @@
+import { isResting } from '@/lib/blocklist';
 import type { BlockedSite } from '@/lib/blocklist';
 
 export interface GardenState {
@@ -19,12 +20,12 @@ const countWords = [
   'Ten',
 ];
 
-/** What the state card says: planted but empty, resting, or awake with every site switched off. */
-export function gardenState(sites: readonly BlockedSite[]): GardenState {
+/** What the state card says: planted but empty, resting, or awake with every site open for now. */
+export function gardenState(sites: readonly BlockedSite[], now: number = Date.now()): GardenState {
   if (sites.length === 0) {
     return { title: 'Plant your garden', line: 'Add some sites to get started.' };
   }
-  const resting = sites.filter((site) => site.enabled).length;
+  const resting = sites.filter((site) => isResting(site, now)).length;
   if (resting === 0) {
     return { title: 'Your garden is awake', line: 'Every site is open for now.' };
   }

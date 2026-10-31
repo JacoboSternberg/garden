@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { formatTime, isWithinTimeRange, nextTimeRangeEdge } from './time';
+import { formatTime, formatTimeRange, isWithinTimeRange, nextTimeRangeEdge } from './time';
 
 /** Epoch milliseconds for a time on the local clock. */
 function at(hours: number, minutes = 0, day = 30): number {
@@ -26,6 +26,13 @@ describe('formatTime', () => {
 
   it('pads the minutes', () => {
     expect(formatTime(23 * 60 + 5)).toBe('11:05 pm');
+  });
+});
+
+describe('formatTimeRange', () => {
+  it('reads both ends, even through midnight', () => {
+    expect(formatTimeRange(nineToFive)).toBe('9:00 am – 5:00 pm');
+    expect(formatTimeRange(overnight)).toBe('9:00 pm – 7:00 am');
   });
 });
 

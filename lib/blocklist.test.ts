@@ -10,6 +10,7 @@ import {
   removeSite,
   restoreSite,
   setSiteEnabled,
+  setSiteSchedule,
   toRedirectRules,
 } from './blocklist';
 import type { BlockedSite } from './blocklist';
@@ -256,6 +257,15 @@ describe('schedules', () => {
       expect(nextRestChange([scheduled, evening], at(12))).toBe(at(13));
       expect(nextRestChange([scheduled, evening], at(16))).toBe(at(17));
       expect(nextRestChange([scheduled, evening], at(18))).toBe(at(9, 0, 31));
+    });
+  });
+
+  describe('setSiteSchedule', () => {
+    it("sets and removes one site's schedule, leaving the rest as they are", () => {
+      const other: BlockedSite = { hostname: 'video.site', addedAt, enabled: false };
+      const set = setSiteSchedule([site, other], 'news.site', nineToFive);
+      expect(set).toEqual([scheduled, other]);
+      expect(setSiteSchedule(set, 'news.site', undefined)).toEqual([site, other]);
     });
   });
 
