@@ -3,6 +3,7 @@ import { Logo } from '@/components/base/Logo';
 import { RestingCard } from '@/components/app/RestingCard';
 import { Stack } from '@/components/base/Stack';
 import { Text } from '@/components/base/Text';
+import { ToastStack, useToasts } from '@/components/base/ToastStack';
 import { AddSiteForm } from '@/components/app/AddSiteForm';
 import { BlockedSiteList } from '@/components/app/BlockedSiteList';
 import { ScheduleModal } from '@/components/app/ScheduleModal';
@@ -20,6 +21,7 @@ export function App() {
   const [removed, setRemoved] = useState<{ site: BlockedSite; index: number } | null>(null);
   // The site whose schedule is being set or edited, while the modal is up.
   const [scheduling, setScheduling] = useState<string | null>(null);
+  const { toasts, remove } = useToasts();
 
   useEffect(() => {
     let active = true;
@@ -129,8 +131,9 @@ export function App() {
 
   return (
     // A fixed height, the browser's limit for popups: a popup that resized with
-    // its content would cancel the view transitions on the list.
-    <Stack as="main" style={{ height: '37.5rem' }}>
+    // its content would cancel the view transitions on the list. Positioned, as
+    // the toasts pin themselves to it.
+    <Stack as="main" style={{ position: 'relative', height: '37.5rem' }}>
       <Stack direction="horizontal" align="center" gap="$3" p-x="$5" p-t="$5" p-b="$1">
         <Logo size={40} />
         <Text variant="title-2" as="h1">
@@ -190,6 +193,7 @@ export function App() {
           }}
         />
       )}
+      <ToastStack toasts={toasts} onDismiss={remove} />
     </Stack>
   );
 }
