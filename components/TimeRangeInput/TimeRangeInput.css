@@ -1,0 +1,148 @@
+/* A pair of time fields, from the "TimeRangeInput" board of the BlockedSiteList
+   options design canvas. Sizes are in rem; the comments give the design's px
+   values. The wells, the label's muted state and the caution line come from
+   Field.css. */
+.time-range-input {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* 6px above the fields. A legend sits outside the fieldset's flex layout, so
+   the Stack's gap doesn't reach it. */
+.time-range-input__legend {
+  margin-bottom: var(--space-1_5);
+  padding: 0;
+}
+
+.time-range-input__to {
+  flex: none;
+  color: var(--text-muted);
+}
+
+/* The two fields share the row evenly, however wide their times are. */
+.time-range-input__field {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The clock's slot, 11px in and centered on the 44px well. */
+.time-range-input__clock {
+  position: absolute;
+  top: 0.8125rem;
+  left: 0.6875rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* 16px, 10px in from the right edge. */
+.time-range-input__chevron {
+  position: absolute;
+  top: 0.875rem;
+  right: 0.625rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+/* Doubled up to outrank .field-control, wherever the stylesheets land.
+   36px clears the clock and 30px the chevron. */
+.field-control.time-range-input__trigger {
+  display: flex;
+  align-items: center;
+  padding-right: 1.875rem;
+  padding-left: 2.25rem;
+  overflow: hidden;
+  text-align: start;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-range-input__trigger:enabled {
+  cursor: pointer;
+}
+
+/* A time never wraps; a field narrower than its time ends in an ellipsis. */
+.time-range-input__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* No time yet: the placeholder, in the same color as a text field's. */
+.time-range-input__value--empty {
+  color: var(--text-muted);
+}
+
+.time-range-input__trigger:disabled .time-range-input__value,
+.time-range-input__field:has(:disabled) .time-range-input__clock,
+.time-range-input__field:has(:disabled) .time-range-input__chevron {
+  color: var(--text-disabled);
+}
+
+/* The list's popover: placed below its field from TimeRangeInput.tsx. 200px
+   tall at most, 6px padding, 14px corners, a 1px subtle edge. */
+.time-range-input__list {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-height: 12.5rem;
+  margin: 0;
+  padding: var(--space-1_5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Keeps the arrow keys' option clear of the padding when it scrolls into view. */
+  scroll-padding-block: var(--space-1_5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-overlay);
+  color: var(--text-primary);
+  font-family: var(--font-interface);
+  list-style: none;
+}
+
+/* Focus stays on the list while the active option carries the highlight. */
+.time-range-input__list:focus {
+  outline: none;
+}
+
+/* 40px tall, 10px corners, the time on the left and the check on the right. */
+.time-range-input__option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: 2.5rem;
+  padding: 0 0.625rem 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  line-height: 1.4375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.time-range-input__option--active {
+  background: var(--bg-calm-hover);
+}
+
+/* From the keyboard, the ring marks the active option too: at night the
+   highlight barely shows on --bg-raised. Inset, as the list's scrolling clips
+   anything outside an option at its edge. */
+.time-range-input__list:focus-visible .time-range-input__option--active {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.time-range-input__option[aria-selected='true'] {
+  font-weight: 500;
+}
+
+.time-range-input__option .icon {
+  color: var(--accent);
+}

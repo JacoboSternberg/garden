@@ -3,6 +3,7 @@ import type { TablerIcon } from '@tabler/icons-react';
 import {
   IconAlertTriangle,
   IconCheck,
+  IconChevronDown,
   IconClock,
   IconDots,
   IconInfoCircle,
@@ -25,6 +26,7 @@ import './Icon.css';
 const icons = {
   'alert-triangle': IconAlertTriangle,
   check: IconCheck,
+  'chevron-down': IconChevronDown,
   clock: IconClock,
   dots: IconDots,
   'info-circle': IconInfoCircle,
@@ -43,10 +45,10 @@ export function isIconName(name: string): name is IconName {
 }
 
 /**
- * The design draws strokes at 1.6, and the small marks (the check, the × and
- * the plus) a touch bolder so they hold up beside it. Tabler's own is 2.
+ * The design draws strokes at 1.6, and the small marks (the check, the chevron,
+ * the × and the plus) a touch bolder so they hold up beside it. Tabler's own is 2.
  */
-const boldIcons: ReadonlySet<IconName> = new Set(['check', 'plus', 'x']);
+const boldIcons: ReadonlySet<IconName> = new Set(['check', 'chevron-down', 'plus', 'x']);
 
 export type IconProps = {
   /** A Tabler icon name, as on tabler.io, from the ones Garden bundles. */
