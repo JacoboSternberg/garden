@@ -148,6 +148,15 @@ export function setSiteEnabled(
   return sites.map((site) => (site.hostname === hostname ? { ...site, enabled } : site));
 }
 
+/** Returns a new list with the given site resting during `schedule`, or all day without one. */
+export function setSiteSchedule(
+  sites: readonly BlockedSite[],
+  hostname: string,
+  schedule: TimeRange | undefined,
+): BlockedSite[] {
+  return sites.map((site) => (site.hostname === hostname ? { ...site, schedule } : site));
+}
+
 /** Extension page that blocked sites redirect to; see entrypoints/blocked/. */
 export const BLOCKED_PAGE_PATH = '/blocked.html';
 

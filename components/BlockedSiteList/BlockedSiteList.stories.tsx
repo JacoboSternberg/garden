@@ -1,9 +1,10 @@
 import { startTransition, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, waitFor } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { Button } from '@/components/Button';
 import { Stack } from '@/components/Stack';
-import { addSite, removeSite, restoreSite } from '@/lib/blocklist';
+import { ScheduleModal } from '@/components/ScheduleModal';
+import { addSite, removeSite, restoreSite, setSiteSchedule } from '@/lib/blocklist';
 import type { BlockedSite } from '@/lib/blocklist';
 import { BlockedSiteList } from './BlockedSiteList';
 
@@ -19,6 +20,8 @@ const meta = {
     ],
     onToggle: fn(),
     onRemove: fn(),
+    onSchedule: fn(),
+    onClearSchedule: fn(),
     onUndo: fn(),
   },
   parameters: { canvas: { maxWidth: '23.75rem' } },
@@ -74,37 +77,59 @@ export const Scrolls: Story = {
   },
 };
 
-function Controlled() {
-  const [sites, setSites] = useState(meta.args.sites);
+function Controlled({ initialSites = meta.args.sites }: { initialSites?: BlockedSite[] }) {
+  const [sites, setSites] = useState(initialSites);
+  const [scheduling, setScheduling] = useState<BlockedSite | null>(null);
   // As the popup does: the site just removed and where it stood, until the next change.
   const [removed, setRemoved] = useState<{ site: BlockedSite; index: number } | null>(null);
   return (
-    <BlockedSiteList
-      sites={sites}
-      onToggle={(hostname, enabled) => {
-        setRemoved(null);
-        setSites((current) =>
-          current.map((site) => (site.hostname === hostname ? { ...site, enabled } : site)),
-        );
-      }}
-      onRemove={(hostname) => {
-        const index = sites.findIndex((site) => site.hostname === hostname);
-        const site = sites[index];
-        if (site === undefined) return;
-        startTransition(() => {
-          setSites(removeSite(sites, hostname));
-          setRemoved({ site, index });
-        });
-      }}
-      removed={removed?.site.hostname}
-      onUndo={() => {
-        if (removed === null) return;
-        startTransition(() => {
-          setSites(restoreSite(sites, removed.site, removed.index));
+    <>
+      <BlockedSiteList
+        sites={sites}
+        onSchedule={(hostname) => {
+          setScheduling(sites.find((site) => site.hostname === hostname) ?? null);
+        }}
+        onClearSchedule={(hostname) => {
+          setSites(setSiteSchedule(sites, hostname, undefined));
+        }}
+        onToggle={(hostname, enabled) => {
           setRemoved(null);
-        });
-      }}
-    />
+          setSites((current) =>
+            current.map((site) => (site.hostname === hostname ? { ...site, enabled } : site)),
+          );
+        }}
+        onRemove={(hostname) => {
+          const index = sites.findIndex((site) => site.hostname === hostname);
+          const site = sites[index];
+          if (site === undefined) return;
+          startTransition(() => {
+            setSites(removeSite(sites, hostname));
+            setRemoved({ site, index });
+          });
+        }}
+        removed={removed?.site.hostname}
+        onUndo={() => {
+          if (removed === null) return;
+          startTransition(() => {
+            setSites(restoreSite(sites, removed.site, removed.index));
+            setRemoved(null);
+          });
+        }}
+      />
+      {scheduling !== null && (
+        <ScheduleModal
+          hostname={scheduling.hostname}
+          schedule={scheduling.schedule}
+          onSave={(schedule) => {
+            setSites(setSiteSchedule(sites, scheduling.hostname, schedule));
+            setScheduling(null);
+          }}
+          onClose={() => {
+            setScheduling(null);
+          }}
+        />
+      )}
+    </>
   );
 }
 
@@ -139,7 +164,13 @@ function Growing() {
       >
         Add garden.site
       </Button>
-      <BlockedSiteList sites={sites} onToggle={fn()} onRemove={fn()} />
+      <BlockedSiteList
+        sites={sites}
+        onToggle={fn()}
+        onRemove={fn()}
+        onSchedule={fn()}
+        onClearSchedule={fn()}
+      />
     </Stack>
   );
 }
@@ -231,7 +262,7 @@ export const MenuOpen: Story = {
     await expect(menu).toBeVisible();
     await expect(button).toHaveAttribute('aria-expanded', 'true');
     await waitFor(() =>
-      expect(canvas.getByRole('menuitem', { name: 'Remove site' })).toHaveFocus(),
+      expect(canvas.getByRole('menuitem', { name: 'Set a schedule' })).toHaveFocus(),
     );
 
     // In the top layer, 4px under the button, their right edges lined up.
@@ -260,7 +291,7 @@ export const MenuAtBottom: Story = {
     await userEvent.click(button);
     const menu = canvas.getByRole('menu', { name: 'Options for video.site' });
     await waitFor(() =>
-      expect(canvas.getByRole('menuitem', { name: 'Remove site' })).toHaveFocus(),
+      expect(canvas.getByRole('menuitem', { name: 'Set a schedule' })).toHaveFocus(),
     );
 
     const buttonBox = button.getBoundingClientRect();
@@ -281,7 +312,7 @@ export const MenuOpenDark: Story = { ...MenuOpen, globals: { theme: 'dark' } };
 export const MenuKeyboard: Story = {
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Options for social.site' });
-    const option = () => canvas.getByRole('menuitem', { name: 'Remove site' });
+    const option = () => canvas.getByRole('menuitem', { name: 'Set a schedule' });
     button.focus();
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(option()).toHaveFocus());
@@ -371,5 +402,121 @@ export const RemoveAndUndo: Story = {
     await waitFor(() =>
       expect(canvas.getByRole('button', { name: 'Options for video.site' })).toHaveFocus(),
     );
+  },
+};
+
+const nineToFive = { start: 9 * 60, end: 17 * 60 };
+const scheduledSites: BlockedSite[] = [
+  { hostname: 'social.site', addedAt, enabled: true, schedule: { start: 21 * 60, end: 7 * 60 } },
+  { hostname: 'news.site', addedAt, enabled: true },
+  { hostname: 'video.site', addedAt, enabled: false, schedule: nineToFive },
+  { hostname: 'plain.site', addedAt, enabled: false },
+];
+
+/**
+ * A scheduled site shows its hours beside a clock. Switched off, it says the
+ * schedule is paused, and keeps the hours for when it is switched on again.
+ */
+export const Scheduled: Story = {
+  args: { sites: scheduledSites },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('switch', { name: 'social.site' })).toHaveAccessibleDescription(
+      'Rests 9:00 pm – 7:00 am',
+    );
+    await expect(canvas.getByRole('switch', { name: 'news.site' })).toHaveAccessibleDescription(
+      'Resting',
+    );
+    await expect(canvas.getByRole('switch', { name: 'video.site' })).toHaveAccessibleDescription(
+      'Open · schedule paused (9:00 am – 5:00 pm)',
+    );
+    await expect(canvas.getByRole('switch', { name: 'plain.site' })).toHaveAccessibleDescription(
+      'Open',
+    );
+  },
+};
+
+/** The schedule status on the dark tokens. */
+export const ScheduledDark: Story = { ...Scheduled, globals: { theme: 'dark' } };
+
+/** A site without a schedule offers to set one, above a line and "Remove site". */
+export const MenuWithoutSchedule: Story = {
+  args: { sites: scheduledSites },
+  play: async ({ args, canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Options for news.site' });
+    await userEvent.click(button);
+    await expect(canvas.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Set a schedule',
+      'Remove site',
+    ]);
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Set a schedule' }));
+    await expect(args.onSchedule).toHaveBeenCalledWith('news.site');
+    await expect(canvas.queryByRole('menu')).toBeNull();
+    await expect(button).toHaveFocus();
+  },
+};
+
+/** A site with a schedule offers to edit or remove it. */
+export const MenuWithSchedule: Story = {
+  args: { sites: scheduledSites },
+  play: async ({ args, canvas, userEvent }) => {
+    const options = canvas.getByRole('button', { name: 'Options for social.site' });
+    await userEvent.click(options);
+    await expect(canvas.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Edit schedule',
+      'Remove schedule',
+      'Remove site',
+    ]);
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Edit schedule' }));
+    await expect(args.onSchedule).toHaveBeenCalledWith('social.site');
+
+    await userEvent.click(options);
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Remove schedule' }));
+    await expect(args.onClearSchedule).toHaveBeenCalledWith('social.site');
+    await expect(args.onRemove).not.toHaveBeenCalled();
+  },
+};
+
+/** The menu with a schedule on the dark tokens. */
+export const MenuWithScheduleDark: Story = { ...MenuWithSchedule, globals: { theme: 'dark' } };
+
+/**
+ * Holds the list itself, with the modal: a schedule is set, edited and removed,
+ * the row's status following along and focus back on its options button each time.
+ */
+export const ScheduleRoundTrip: Story = {
+  render: () => <Controlled />,
+  play: async ({ canvas, userEvent }) => {
+    const news = () => canvas.getByRole('switch', { name: 'news.site' });
+    const options = canvas.getByRole('button', { name: 'Options for news.site' });
+    const pick = async (field: RegExp, time: string) => {
+      const button = canvas.getByRole('button', { name: field });
+      await userEvent.click(button);
+      const list = document.getElementById(button.getAttribute('popovertarget') ?? '');
+      if (list === null) throw new Error('No list');
+      await waitFor(() => expect(list).toHaveFocus());
+      await userEvent.click(within(list).getByRole('option', { name: time }));
+    };
+
+    await userEvent.click(options);
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Set a schedule' }));
+    await expect(canvas.getByRole('dialog')).toHaveAccessibleName('Set a schedule');
+    await pick(/^Start time/, '9:00 am');
+    await pick(/^End time/, '5:00 pm');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await expect(canvas.queryByRole('dialog')).toBeNull();
+    await expect(news()).toHaveAccessibleDescription('Rests 9:00 am – 5:00 pm');
+    await expect(options).toHaveFocus();
+
+    await userEvent.click(options);
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Edit schedule' }));
+    await expect(canvas.getByRole('dialog')).toHaveAccessibleName('Edit schedule');
+    await pick(/^End time/, '6:00 pm');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await expect(news()).toHaveAccessibleDescription('Rests 9:00 am – 6:00 pm');
+
+    await userEvent.click(options);
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Remove schedule' }));
+    await expect(news()).toHaveAccessibleDescription('Resting');
+    await expect(options).toHaveFocus();
   },
 };

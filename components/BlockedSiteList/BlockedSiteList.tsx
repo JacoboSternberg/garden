@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, ViewTransition } from 'react';
-import type { ToggleEvent } from 'react';
+import type { ReactNode, ToggleEvent } from 'react';
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -7,6 +7,7 @@ import { OptionsMenu } from '@/components/OptionsMenu';
 import { Stack } from '@/components/Stack';
 import { SwitchRow } from '@/components/SwitchRow';
 import type { BlockedSite } from '@/lib/blocklist';
+import { formatTimeRange } from '@/lib/time';
 import './BlockedSiteList.css';
 
 interface BlockedSiteListProps {
@@ -16,6 +17,10 @@ interface BlockedSiteListProps {
   onToggle: (hostname: string, enabled: boolean) => void;
   /** Called with the site chosen to be removed from its options menu. */
   onRemove: (hostname: string) => void;
+  /** Called with the site whose schedule should be set or edited, from its options menu. */
+  onSchedule: (hostname: string) => void;
+  /** Called with the site whose schedule should be removed, from its options menu. */
+  onClearSchedule: (hostname: string) => void;
   /**
    * The hostname of the site just removed. A calm banner above the list says
    * so, with an Undo. The holder clears it after the next change.
@@ -32,6 +37,21 @@ interface SiteRowProps {
   menuId: string;
   onToggle: (hostname: string, enabled: boolean) => void;
   onRemove: (hostname: string) => void;
+  onSchedule: (hostname: string) => void;
+  onClearSchedule: (hostname: string) => void;
+}
+
+/** The line under a site's name: whether it is open or resting, and its hours if it has them. */
+function siteStatus({ enabled, schedule }: BlockedSite): ReactNode {
+  if (schedule === undefined) return enabled ? 'Resting' : 'Open';
+  const range = formatTimeRange(schedule);
+  if (!enabled) return `Open · schedule paused (${range})`;
+  return (
+    <span className="blocked-site-list__schedule">
+      <Icon name="clock" />
+      <span className="blocked-site-list__schedule-text">Rests {range}</span>
+    </span>
+  );
 }
 
 /**
@@ -40,7 +60,15 @@ interface SiteRowProps {
  * scrolling can't clip it), opening it closes any other, and a click outside
  * or Escape closes it.
  */
-function SiteRow({ site, buttonId, menuId, onToggle, onRemove }: SiteRowProps) {
+function SiteRow({
+  site,
+  buttonId,
+  menuId,
+  onToggle,
+  onRemove,
+  onSchedule,
+  onClearSchedule,
+}: SiteRowProps) {
   const menu = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -90,11 +118,16 @@ function SiteRow({ site, buttonId, menuId, onToggle, onRemove }: SiteRowProps) {
     if (menu.current?.matches(':popover-open')) menu.current.hidePopover();
   }
 
+  function schedule() {
+    close();
+    onSchedule(site.hostname);
+  }
+
   return (
     <Stack as="li" direction="horizontal" align="center" gap="$1">
       <SwitchRow
         label={site.hostname}
-        description={site.enabled ? 'Resting' : 'Open'}
+        description={siteStatus(site)}
         checked={site.enabled}
         onCheckedChange={(enabled) => {
           onToggle(site.hostname, enabled);
@@ -124,6 +157,20 @@ function SiteRow({ site, buttonId, menuId, onToggle, onRemove }: SiteRowProps) {
             label={`Options for ${site.hostname}`}
             onClose={close}
             options={[
+              ...(site.schedule === undefined
+                ? [{ label: 'Set a schedule', icon: 'clock' as const, onSelect: schedule }]
+                : [
+                    { label: 'Edit schedule', icon: 'clock' as const, onSelect: schedule },
+                    {
+                      label: 'Remove schedule',
+                      icon: 'clock-off' as const,
+                      onSelect: () => {
+                        close();
+                        onClearSchedule(site.hostname);
+                      },
+                    },
+                  ]),
+              'divider',
               {
                 label: 'Remove site',
                 icon: 'x',
@@ -143,8 +190,8 @@ function SiteRow({ site, buttonId, menuId, onToggle, onRemove }: SiteRowProps) {
 
 /**
  * The sites in the garden, one row each with a switch (on is resting, off is
- * open for now) and an options button whose menu can remove the site. Rows
- * are divided by a --border-subtle line. The list scrolls inside the space it
+ * open for now) and an options button whose menu can set, edit or remove its
+ * schedule and remove the site. Rows are divided by a --border-subtle line. The list scrolls inside the space it
  * is given. After a removal, a calm banner above the list offers an Undo.
  *
  * Each row is a `<ViewTransition>`, so when the list changes inside a
@@ -156,6 +203,8 @@ export function BlockedSiteList({
   sites,
   onToggle,
   onRemove,
+  onSchedule,
+  onClearSchedule,
   removed = null,
   onUndo,
 }: BlockedSiteListProps) {
@@ -214,6 +263,8 @@ export function BlockedSiteList({
               buttonId={optionsButtonId(site.hostname)}
               menuId={`${listId}-menu-${site.hostname}`}
               onToggle={onToggle}
+              onSchedule={onSchedule}
+              onClearSchedule={onClearSchedule}
               onRemove={(hostname) => {
                 if (onUndo !== undefined) pendingFocus.current = undoId;
                 onRemove(hostname);

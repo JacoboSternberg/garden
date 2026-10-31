@@ -20,6 +20,11 @@ export interface TimeRange {
   end: number;
 }
 
+/** Reads a range the way Garden shows it, e.g. "9:00 am – 5:00 pm". */
+export function formatTimeRange({ start, end }: TimeRange): string {
+  return `${formatTime(start)} – ${formatTime(end)}`;
+}
+
 /** True when the local time at `now` (epoch milliseconds) is inside the range. */
 export function isWithinTimeRange({ start, end }: TimeRange, now: number): boolean {
   const date = new Date(now);
