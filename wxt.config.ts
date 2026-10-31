@@ -18,7 +18,8 @@ export default defineConfig({
     // Keep permissions minimal; add them only as features need them.
     // storage: the block list (lib/storage.ts).
     // declarativeNetRequest: redirect blocked sites (entrypoints/background.ts).
-    permissions: ['storage', 'declarativeNetRequest'],
+    // alarms: rebuild those rules when a site's schedule starts or ends.
+    permissions: ['storage', 'declarativeNetRequest', 'alarms'],
     // Redirect rules need host access to the sites they redirect; users choose
     // which sites, so this can't be narrowed ahead of time.
     host_permissions: ['<all_urls>'],

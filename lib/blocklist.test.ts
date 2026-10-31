@@ -5,6 +5,7 @@ import {
   isBlocked,
   isResting,
   nextRestChange,
+  nextRuleRebuild,
   normalizeHostname,
   removeSite,
   restoreSite,
@@ -255,6 +256,21 @@ describe('schedules', () => {
       expect(nextRestChange([scheduled, evening], at(12))).toBe(at(13));
       expect(nextRestChange([scheduled, evening], at(16))).toBe(at(17));
       expect(nextRestChange([scheduled, evening], at(18))).toBe(at(9, 0, 31));
+    });
+  });
+
+  describe('nextRuleRebuild', () => {
+    it('is null when no schedule can change anything', () => {
+      expect(nextRuleRebuild([site], at(12))).toBeNull();
+      expect(nextRuleRebuild([{ ...scheduled, enabled: false }], at(12))).toBeNull();
+    });
+
+    it('is the next change when that is within the hour', () => {
+      expect(nextRuleRebuild([scheduled], at(8, 30))).toBe(at(9));
+    });
+
+    it('is an hour away when the next change is further off', () => {
+      expect(nextRuleRebuild([scheduled], at(12))).toBe(at(13));
     });
   });
 });
