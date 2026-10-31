@@ -24,6 +24,7 @@
   --bg-calm: var(--sage-200); /* Selected row, the garden-is-resting state */
   --bg-calm-hover: var(--sage-100); /* Hover on rows and quiet buttons */
   --bg-disabled: var(--lichen-100); /* Fill of a disabled primary button */
+  --bg-scrim: color-mix(in srgb, var(--lichen-900) 28%, transparent); /* Dims the page behind a modal */
 
   /* Text */
   --text-primary: var(--lichen-900); /* Headings, body, site names */
@@ -83,6 +84,7 @@
     --bg-calm: var(--glaze-moss);
     --bg-calm-hover: var(--glaze-moss-dim);
     --bg-disabled: var(--ceramic-600);
+    --bg-scrim: color-mix(in srgb, var(--ceramic-950) 64%, transparent);
 
     /* Text */
     --text-primary: var(--ceramic-50); /* Soft paper, not pure white */
