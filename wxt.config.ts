@@ -46,6 +46,9 @@ export default defineConfig({
         gecko: {
           // Permanent once the add-on is listed on AMO; never change it.
           id: '{a62eda01-6f90-4bd0-9712-87844cf1e03e}',
+          // The ESR release current at launch, which has everything Garden uses.
+          // With no gecko_android key, Garden is desktop-only.
+          strict_min_version: '153.0',
           // Garden sends nothing anywhere; the block list stays in local storage.
           data_collection_permissions: { required: ['none'] },
         },
