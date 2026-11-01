@@ -14,8 +14,9 @@ export function siteFromUrl(url: string | undefined): string | null {
 }
 
 /**
- * The site of the active tab, read with `activeTab` when the popup opens. A
- * failed read counts as no site, since the popup works without one.
+ * The site of the active tab, read when the popup opens. Host access to the
+ * tab's address is what makes its URL readable; without it the URL is undefined.
+ * A failed read counts as no site, since the popup works without one.
  */
 export async function currentTabSite(): Promise<string | null> {
   try {
