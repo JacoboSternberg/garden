@@ -46,6 +46,10 @@ export default defineConfig({
         gecko: {
           // Permanent once the add-on is listed on AMO; never change it.
           id: '{a62eda01-6f90-4bd0-9712-87844cf1e03e}',
+          // The first version with data_collection_permissions, an ESR release.
+          // web-ext lint warns about Firefox for Android here, which needs 142,
+          // but with no gecko_android key Garden is desktop-only.
+          strict_min_version: '140.0',
           // Garden sends nothing anywhere; the block list stays in local storage.
           data_collection_permissions: { required: ['none'] },
         },
