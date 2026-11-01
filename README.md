@@ -78,11 +78,11 @@ Built with [WXT](https://wxt.dev), which generates the right manifest for each b
 
 Milestones are named after herbs.
 
-| Milestone      | Focus                                                    |
-| -------------- | -------------------------------------------------------- |
-| **Zaatar**     | Align on identity: colors, mood, themes, fonts           |
-| **Arugula**    | Functional extension: block list and site interception   |
-| **Basil**      | Polish and joy: a cohesive experience                    |
-| **Cilantro**   | Site-specific behavior, e.g. partial blocking on YouTube |
-| **Damiana**    | Real-world suggestions: hikes, museums, events           |
-| **Eucalyptus** | An optional donation link (e.g. Ko-fi)                   |
+| Milestone      | Focus                                                  |
+| -------------- | ------------------------------------------------------ |
+| **Zaatar**     | Align on identity: colors, mood, themes, fonts         |
+| **Arugula**    | Functional extension: block list and site interception |
+| **Basil**      | Polish and joy: a cohesive experience                  |
+| **Coriander**  | Publish to the Chrome Web Store and Firefox Add-ons    |
+| **Damiana**    | Real-world suggestions: hikes, museums, events         |
+| **Eucalyptus** | An optional donation link (e.g. Ko-fi)                 |

@@ -62,7 +62,7 @@ Commands: `pnpm dev`, `pnpm dev:firefox`, `pnpm build`, `pnpm build:firefox`, `p
 
 ## Milestones (Linear)
 
-Zaatar (identity) → Arugula (functional: block list + intercept) → Basil (polish) → Cilantro (site-specific partial blocking, e.g. YouTube) → Damiana (real-world activity suggestions) → Eucalyptus (donation link).
+Zaatar (identity) → Arugula (functional: block list + intercept) → Basil (polish) → Coriander (publish to the Chrome Web Store and Firefox Add-ons) → Damiana (real-world activity suggestions) → Eucalyptus (donation link).
 
 ## Visual identity (from the moodboard)
 
