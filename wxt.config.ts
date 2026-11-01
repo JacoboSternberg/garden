@@ -17,12 +17,14 @@ export default defineConfig({
     description: 'A calm space for the sites you choose to step away from.',
     // Keep permissions minimal; add them only as features need them.
     // storage: the block list (lib/storage.ts).
-    // declarativeNetRequest: redirect blocked sites (entrypoints/background.ts).
+    // declarativeNetRequestWithHostAccess: redirect blocked sites
+    // (entrypoints/background.ts). Redirects need host access under either
+    // declarativeNetRequest permission, and this one adds no install warning.
     // alarms: rebuild those rules when a site's schedule starts or ends.
-    // activeTab: offer the current tab's site in the empty popup (lib/currentTab.ts).
-    permissions: ['storage', 'declarativeNetRequest', 'alarms', 'activeTab'],
+    permissions: ['storage', 'declarativeNetRequestWithHostAccess', 'alarms'],
     // Redirect rules need host access to the sites they redirect; users choose
-    // which sites, so this can't be narrowed ahead of time.
+    // which sites, so this can't be narrowed ahead of time. It also lets the
+    // empty popup read the current tab's address to offer it (lib/currentTab.ts).
     host_permissions: ['<all_urls>'],
     // The browser only redirects to extension pages that are web accessible.
     web_accessible_resources: [{ resources: ['blocked.html'], matches: ['<all_urls>'] }],
