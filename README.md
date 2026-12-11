@@ -1,8 +1,10 @@
 # 🌿 Garden
 
 Garden is a zen-inspired browser extension that helps you stay on track and at ease by letting you manage a block list of websites.
+<img width="400" height="400" alt="image" src="https://github.com/user-attachments/assets/86575272-701c-47a4-8d99-9d8fe14ed7e6" />
 
 <img width="1270" height="673" alt="image" src="https://github.com/user-attachments/assets/d2fe2370-964c-4d6f-8e0d-46cd0f3e3bc4" />
+<img width="1353" height="635" alt="image" src="https://github.com/user-attachments/assets/1086a9a8-ffe5-4baf-8ddf-5fd185bb9c99" />
 
 
 ## Why Garden is different
