@@ -2,6 +2,9 @@
 
 Garden is a zen-inspired browser extension that helps you stay on track and at ease by letting you manage a block list of websites.
 
+<img width="1270" height="673" alt="image" src="https://github.com/user-attachments/assets/d2fe2370-964c-4d6f-8e0d-46cd0f3e3bc4" />
+
+
 ## Why Garden is different
 
 Most site blockers are built around productivity, output and hustle, and many lock features behind a paywall. Garden starts from a different place:
